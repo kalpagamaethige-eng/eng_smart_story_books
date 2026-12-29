@@ -2,7 +2,7 @@
 <html lang="si">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover">
     <meta name="referrer" content="no-referrer">
     <title>English & Sinhala Language Smart Story Books & Easy Reader</title>
     <script src="https://cdn.tailwindcss.com"></script>
@@ -31,12 +31,70 @@
     </script>
     <style>
         html, body {
+            width: 100%;
             max-width: 100vw;
+            height: 100dvh;
+            height: -webkit-fill-available;
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
             overflow-x: hidden;
             box-sizing: border-box;
+            -webkit-text-size-adjust: 100%;
         }
         *, *::before, *::after {
             box-sizing: border-box;
+        }
+        #mainHeader {
+            padding-top: max(0.65rem, env(safe-area-inset-top));
+            padding-left: max(0.75rem, env(safe-area-inset-left));
+            padding-right: max(0.75rem, env(safe-area-inset-right));
+        }
+        #mainFooter {
+            padding-bottom: max(0.375rem, env(safe-area-inset-bottom));
+            padding-left: max(0.625rem, env(safe-area-inset-left));
+            padding-right: max(0.625rem, env(safe-area-inset-right));
+        }
+        #audioPlayerBar {
+            padding-left: max(0.5rem, env(safe-area-inset-left));
+            padding-right: max(0.5rem, env(safe-area-inset-right));
+        }
+        #adminModal, #contactModal, #customDialogModal {
+            padding: max(0.75rem, env(safe-area-inset-top)) max(0.75rem, env(safe-area-inset-right)) max(0.75rem, env(safe-area-inset-bottom)) max(0.75rem, env(safe-area-inset-left));
+        }
+        #adminModal > div {
+            width: 100%;
+            max-width: min(36rem, calc(100vw - 1.5rem));
+            max-height: calc(100dvh - 1.5rem - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+        }
+        #contactModal > div {
+            width: 100%;
+            max-width: min(28rem, calc(100vw - 1.5rem));
+            max-height: calc(100dvh - 1.5rem - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+        }
+        #customDialogModal > div {
+            width: 100%;
+            max-width: min(300px, calc(100vw - 1.5rem));
+            max-height: calc(100dvh - 1.5rem);
+            overflow-y: auto;
+        }
+        #mainHeader h1 > span:first-child {
+            font-size: clamp(0.88rem, 4.2vw, 2.65rem);
+            white-space: nowrap;
+            line-height: 1.12;
+        }
+        @media (max-width: 380px) {
+            #canvasTopBar > div:first-child {
+                width: 170px !important;
+            }
+            #canvasTopBar > div:last-child {
+                width: 116px !important;
+                margin-right: 0 !important;
+            }
+            .page-nav-segmented {
+                width: 170px !important;
+                min-width: 140px !important;
+            }
         }
         ::-webkit-scrollbar { width: 6px; height: 6px; }
         ::-webkit-scrollbar-track { background: transparent !important; }
@@ -77,7 +135,6 @@
             box-shadow: none;
             outline: none;
         }
-        /* FIXED: Removed font-weight: 700 so words highlight cleanly without shifting/bolding */
         .word-span.reading-word-highlight,
         .trans-word-span.reading-word-highlight,
         .word-span.reading-word-highlight:focus,
@@ -105,7 +162,7 @@
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            background-color: #1e3a8a;
+            background-color: #0f766e;
             color: #ffffff;
             font-weight: 700;
             font-size: 11px;
@@ -178,9 +235,9 @@
         .uniform-action-btn {
             box-sizing: border-box !important;
             border-width: 1px !important;
-            width: 56px !important;
-            min-width: 56px !important;
-            max-width: 56px !important;
+            width: 58px !important;
+            min-width: 58px !important;
+            max-width: 58px !important;
             height: 24px !important;
             min-height: 24px !important;
             max-height: 24px !important;
@@ -252,13 +309,13 @@
             border-radius: 10px;
         }
         .premium-select-pill {
-            background: transparent;
-            border: 1px solid #475569;
+            background: #334155;
+            border: 1px solid #64748b;
             box-shadow: none;
             border-radius: 0.375rem;
         }
         .premium-select-pill:hover {
-            background: #1e293b;
+            background: #475569;
         }
         .premium-frame-box {
             border: 1px solid rgba(148, 163, 184, 0.35);
@@ -304,8 +361,8 @@
             margin: 0;
             display: flex !important;
             flex-direction: column;
-            min-height: 100vh;
-            height: 100vh;
+            min-height: 100dvh;
+            height: 100dvh;
         }
         body.editor-fullscreen #inlineEditTextarea {
             flex: 1;
@@ -335,27 +392,28 @@
                     <i class="fas fa-bars text-lg"></i>
                 </button>
                 <div class="min-w-0 flex-1">
-                    <h1 class="font-bold tracking-tight leading-tight text-white">
-                        <span class="block text-lg sm:text-3xl md:text-4xl text-white whitespace-nowrap">English & Sinhala Language</span>
-                        <span class="block text-sm sm:text-lg md:text-xl text-blue-400">Smart Story Books</span>
-                        <span class="block text-sm sm:text-lg md:text-xl text-blue-400">& Easy Reader</span>
+                    <h1 class="font-bold tracking-tight leading-snug text-white">
+                        <span class="block text-xl sm:text-4xl md:text-[2.65rem] text-white whitespace-nowrap mb-0.5">English & Sinhala Language</span>
+                        <span class="block text-sm sm:text-lg md:text-xl text-blue-400 leading-snug">Smart Story Books</span>
+                        <span class="block text-sm sm:text-lg md:text-xl text-blue-400 leading-snug">& Easy Reader</span>
                     </h1>
-                    <p class="text-[10px] sm:text-xs text-slate-300 italic mt-1">
+                    <p class="text-[10px] sm:text-xs text-slate-300 italic mt-0.5">
                         Created by Kalpa Gamaethige
                     </p>
                 </div>
             </div>
 
-            <div class="flex items-stretch shrink-0 ml-auto pt-1 sm:pt-2 mr-[12px] sm:mr-[20px]">
+            <!-- Shifted left slightly and unified colors with straight edge alignment -->
+            <div class="flex items-stretch shrink-0 ml-auto pt-1 sm:pt-2 mr-[20px] sm:mr-[28px]">
                 <div class="flex flex-col items-stretch justify-end shrink-0 w-[124px] sm:w-[128px]">
                     <div class="flex items-center gap-1.5 w-full mb-2">
-                        <button onclick="toggleContactModal()" class="flex-1 h-6 rounded-md bg-transparent hover:bg-slate-800 text-slate-200 hover:text-white text-[10px] flex items-center justify-center transition border border-slate-600" title="Contact Us / අපව සම්බන්ධ කරගන්න">
+                        <button onclick="toggleContactModal()" class="flex-1 h-6 rounded-md bg-slate-700 hover:bg-slate-600 text-slate-100 hover:text-white text-[10px] flex items-center justify-center transition border border-slate-500 shadow-sm" title="Contact Us / අපව සම්බන්ධ කරගන්න">
                             <i class="fas fa-phone-alt"></i>
                         </button>
-                        <button onclick="toggleAdminModal()" class="flex-1 h-6 rounded-md bg-transparent hover:bg-slate-800 text-slate-200 hover:text-white text-[10px] flex items-center justify-center transition border border-slate-600" title="Add New Books">
+                        <button onclick="toggleAdminModal()" class="flex-1 h-6 rounded-md bg-slate-700 hover:bg-slate-600 text-slate-100 hover:text-white text-[10px] flex items-center justify-center transition border border-slate-500 shadow-sm" title="Add New Books">
                             <i class="fas fa-book-medical"></i>
                         </button>
-                        <button id="themeToggleBtn" onclick="toggleTheme()" class="flex-1 h-6 rounded-md bg-transparent hover:bg-slate-800 text-slate-200 hover:text-white text-[10px] flex items-center justify-center transition border border-slate-600" title="Day / Night Mode">
+                        <button id="themeToggleBtn" onclick="toggleTheme()" class="flex-1 h-6 rounded-md bg-slate-700 hover:bg-slate-600 text-slate-100 hover:text-white text-[10px] flex items-center justify-center transition border border-slate-500 shadow-sm" title="Day / Night Mode">
                             <i id="themeIcon" class="fas fa-moon"></i>
                         </button>
                     </div>
@@ -367,12 +425,12 @@
                             <option value="ta">தமிழ் (TA)</option>
                             <option value="hi">हिन्दी (HI)</option>
                         </select>
-                        <button type="button" onclick="toggleCustomPopover('headerLangPopover', event)" class="w-full flex items-center justify-between premium-select-pill px-2 py-1 text-[10px] sm:text-[11px] font-semibold text-white cursor-pointer hover:brightness-110 transition">
+                        <button type="button" onclick="toggleCustomPopover('headerLangPopover', event)" class="w-full h-6 flex items-center justify-between premium-select-pill px-2 text-[10px] sm:text-[11px] font-semibold text-white cursor-pointer transition shadow-sm">
                             <span class="flex items-center gap-1.5 min-w-0 truncate">
                                 <i class="fas fa-language text-amber-300 text-[11px] shrink-0"></i>
                                 <span id="headerLangLabel" class="truncate">සිංහල (SI)</span>
                             </span>
-                            <i class="fas fa-chevron-down text-[8px] text-purple-200 ml-1 shrink-0"></i>
+                            <i class="fas fa-chevron-down text-[8px] text-slate-300 ml-1 shrink-0"></i>
                         </button>
                         <div id="headerLangPopover" class="hidden absolute top-full right-0 mt-1.5 w-44 premium-popover-menu space-y-1.5">
                             <div class="bg-purple-800 text-white px-2 py-0.5 rounded text-[10px] font-bold tracking-wide uppercase flex items-center justify-between">
@@ -505,16 +563,16 @@
                                     </span>
                                 </span>
 
-                                <div id="pageNavGroup" class="page-nav-segmented w-full inline-flex items-center rounded-lg overflow-hidden border border-slate-500 bg-slate-700 shadow-sm shrink-0">
-                                    <button onclick="prevPage()" id="prevPageBtn" class="flex-1 h-full px-1.5 bg-slate-700 hover:bg-slate-600 text-white disabled:opacity-40 transition font-semibold flex items-center justify-center gap-0.5 whitespace-nowrap text-[10px] sm:text-[11px]">
+                                <div id="pageNavGroup" class="page-nav-segmented w-full inline-flex items-center rounded-lg overflow-hidden border border-slate-500 bg-slate-800 shadow-sm shrink-0">
+                                    <button onclick="prevPage()" id="prevPageBtn" class="flex-1 h-full px-1.5 bg-slate-800 hover:bg-slate-700 text-white disabled:opacity-40 transition font-semibold flex items-center justify-center gap-0.5 whitespace-nowrap text-[10px] sm:text-[11px]">
                                         <i class="fas fa-angle-double-left text-[9px]"></i><span>Prev</span>
                                     </button>
                                     <span class="w-px h-3.5 bg-slate-400/28 shrink-0 self-center"></span>
-                                    <div id="pageNumberBadge" class="h-full px-2 bg-slate-800 text-sky-300 font-bold flex items-center justify-center whitespace-nowrap text-[10px] sm:text-[11px] shrink-0">
+                                    <div id="pageNumberBadge" class="h-full px-2 bg-slate-900 text-sky-300 font-bold flex items-center justify-center whitespace-nowrap text-[10px] sm:text-[11px] shrink-0">
                                         <span id="pageBadgeText">1 / 1</span>
                                     </div>
                                     <span class="w-px h-3.5 bg-slate-400/28 shrink-0 self-center"></span>
-                                    <button onclick="nextPage()" id="nextPageBtn" class="flex-1 h-full px-1.5 bg-slate-700 hover:bg-slate-600 text-white disabled:opacity-40 transition font-semibold flex items-center justify-center gap-0.5 whitespace-nowrap text-[10px] sm:text-[11px]">
+                                    <button onclick="nextPage()" id="nextPageBtn" class="flex-1 h-full px-1.5 bg-slate-800 hover:bg-slate-700 text-white disabled:opacity-40 transition font-semibold flex items-center justify-center gap-0.5 whitespace-nowrap text-[10px] sm:text-[11px]">
                                         <span>Next</span><i class="fas fa-angle-double-right text-[9px]"></i>
                                     </button>
                                 </div>
@@ -524,20 +582,24 @@
                                 <span class="divider-3d"></span>
                             </div>
 
-                            <div class="flex flex-col justify-between gap-2 shrink-0 w-[124px] sm:w-[128px] mr-[4px] sm:mr-[12px]">
+                            <div class="flex flex-col justify-between gap-2 shrink-0 w-[124px] sm:w-[128px] mr-[8px] sm:mr-[14px]">
                                 <div class="flex items-center gap-1.5 w-full shrink-0 h-6">
-                                    <button onclick="openNewPageEditor()" class="flex-1 h-6 px-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 border border-emerald-400 text-white transition font-semibold shadow-sm inline-flex items-center justify-center gap-1 text-[10.5px] whitespace-nowrap" title="නව පිටුවක් සාදන්න">
+                                    <!-- Key 1: New (Darker Emerald) -->
+                                    <button onclick="openNewPageEditor()" class="flex-1 h-6 px-1.5 rounded-lg bg-emerald-800 hover:bg-emerald-700 border border-emerald-500 text-white transition font-semibold shadow-sm inline-flex items-center justify-center gap-1 text-[10.5px] whitespace-nowrap" title="නව පිටුවක් සාදන්න">
                                         <i class="fas fa-plus text-[9px]"></i><span>New</span>
                                     </button>
-                                    <button id="canvasEditBtn" onclick="toggleInlineEdit()" class="flex-1 h-6 px-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 border border-amber-300 text-slate-900 transition font-semibold shadow-sm inline-flex items-center justify-center gap-1 text-[10.5px] whitespace-nowrap" title="කතාව සංස්කරණය කරන්න">
+                                    <!-- Key 2: Edit (Darker Amber) -->
+                                    <button id="canvasEditBtn" onclick="toggleInlineEdit()" class="flex-1 h-6 px-1.5 rounded-lg bg-amber-700 hover:bg-amber-600 border border-amber-400 text-white transition font-semibold shadow-sm inline-flex items-center justify-center gap-1 text-[10.5px] whitespace-nowrap" title="කතාව සංස්කරණය කරන්න">
                                         <i class="fas fa-pen text-[9px]"></i><span>Edit</span>
                                     </button>
                                 </div>
                                 <div class="flex items-center gap-1.5 w-full shrink-0 h-6">
-                                    <button onclick="toggleSidebar()" class="flex-1 h-6 px-1.5 rounded-lg bg-teal-600 hover:bg-teal-500 border border-teal-400 text-white transition font-semibold shadow-sm inline-flex items-center justify-center gap-1 text-[10.5px] whitespace-nowrap" title="පොත් ලැයිස්තුව (Library)">
+                                    <!-- Key 3: Library/Book (Purple) -->
+                                    <button onclick="toggleSidebar()" class="flex-1 h-6 px-1.5 rounded-lg bg-purple-700 hover:bg-purple-600 border border-purple-400 text-white transition font-semibold shadow-sm inline-flex items-center justify-center gap-1 text-[10px] whitespace-nowrap" title="පොත් ලැයිස්තුව (Library)">
                                         <i class="fas fa-book-open text-[10px]"></i>
                                     </button>
-                                    <button id="muteBtn" onclick="toggleMute()" class="flex-1 h-6 px-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 border border-blue-400 text-white transition font-semibold shadow-sm inline-flex items-center justify-center gap-1 text-[10px] whitespace-nowrap" title="Sound On / Off">
+                                    <!-- Key 4: Mute/On (Blue, matches Play size) -->
+                                    <button id="muteBtn" onclick="toggleMute()" class="uniform-action-btn rounded-lg bg-blue-600 hover:bg-blue-500 border-blue-400 text-white font-semibold transition shadow-sm" title="Sound On / Off">
                                         <i id="muteIcon" class="fas fa-volume-up"></i>
                                         <span id="muteLabel">On</span>
                                     </button>
@@ -562,6 +624,7 @@
                                     <i class="fas fa-globe text-[10px]"></i>
                                     <span>පරිවර්තනය</span>
                                 </button>
+                                <!-- Play Button (Matches On button dimensions) -->
                                 <button id="readFullBtn" onclick="readFullParagraph()" class="uniform-action-btn rounded-lg bg-blue-600 hover:bg-blue-700 border-blue-500 text-white font-semibold transition shadow-sm">
                                     <i id="readFullIcon" class="fas fa-play text-[10px]"></i>
                                     <span id="readFullLabel">Play</span>
@@ -588,24 +651,24 @@
                             </div>
 
                             <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-800 dark:bg-slate-900 p-2 rounded-xl border border-slate-600/80 shadow-sm">
-                                <div class="editor-nav-compact inline-flex items-center rounded-lg overflow-hidden border border-amber-600 bg-amber-900 shadow-sm shrink-0">
-                                    <button type="button" onclick="editorPrevPage()" id="editorPrevPageBtn" class="flex-1 h-full px-1 bg-amber-900 hover:bg-amber-800 text-white disabled:opacity-40 transition font-semibold flex items-center justify-center gap-0.5 whitespace-nowrap text-[10px]">
+                                <div class="editor-nav-compact inline-flex items-center rounded-lg overflow-hidden border border-amber-700 bg-amber-950 shadow-sm shrink-0">
+                                    <button type="button" onclick="editorPrevPage()" id="editorPrevPageBtn" class="flex-1 h-full px-1 bg-amber-950 hover:bg-amber-900 text-white disabled:opacity-40 transition font-semibold flex items-center justify-center gap-0.5 whitespace-nowrap text-[10px]">
                                         <i class="fas fa-angle-double-left text-[9px]"></i><span>Prev</span>
                                     </button>
-                                    <span class="w-px h-3.5 bg-amber-400/40 shrink-0 self-center"></span>
-                                    <div class="h-full px-2 bg-amber-950 text-amber-100 font-bold flex items-center justify-center whitespace-nowrap text-[10px] shrink-0">
+                                    <span class="w-px h-3.5 bg-amber-500/40 shrink-0 self-center"></span>
+                                    <div class="h-full px-2 bg-black/50 text-amber-100 font-bold flex items-center justify-center whitespace-nowrap text-[10px] shrink-0">
                                         <span id="editorPageLabel">1 / 1</span>
                                     </div>
-                                    <span class="w-px h-3.5 bg-amber-400/40 shrink-0 self-center"></span>
-                                    <button type="button" onclick="editorNextPage()" id="editorNextPageBtn" class="flex-1 h-full px-1 bg-amber-900 hover:bg-amber-800 text-white disabled:opacity-40 transition font-semibold flex items-center justify-center gap-0.5 whitespace-nowrap text-[10px]">
+                                    <span class="w-px h-3.5 bg-amber-500/40 shrink-0 self-center"></span>
+                                    <button type="button" onclick="editorNextPage()" id="editorNextPageBtn" class="flex-1 h-full px-1 bg-amber-950 hover:bg-amber-900 text-white disabled:opacity-40 transition font-semibold flex items-center justify-center gap-0.5 whitespace-nowrap text-[10px]">
                                         <span>Next</span><i class="fas fa-angle-double-right text-[9px]"></i>
                                     </button>
                                 </div>
                                 <div class="flex items-center gap-2 shrink-0">
-                                    <button type="button" onclick="editorAddPage()" class="uniform-action-btn rounded-lg bg-emerald-800 hover:bg-emerald-700 border-emerald-500 text-white font-semibold transition shadow-sm" title="New Page">
+                                    <button type="button" onclick="editorAddPage()" class="uniform-action-btn rounded-lg bg-emerald-900 hover:bg-emerald-800 border-emerald-600 text-white font-semibold transition shadow-sm" title="New Page">
                                         <i class="fas fa-plus text-[9px]"></i><span>New</span>
                                     </button>
-                                    <button type="button" onclick="editorDeletePage()" class="uniform-action-btn rounded-lg bg-rose-800 hover:bg-rose-700 border-rose-500 text-white font-semibold transition shadow-sm" title="Delete Page">
+                                    <button type="button" onclick="editorDeletePage()" class="uniform-action-btn rounded-lg bg-rose-900 hover:bg-rose-800 border-rose-600 text-white font-semibold transition shadow-sm" title="Delete Page">
                                         <i class="fas fa-trash text-[9px]"></i><span>Delete</span>
                                     </button>
                                 </div>
@@ -683,7 +746,8 @@
                                     <span class="sm:hidden">වචනය (Word)</span>
                                 </span>
                                 <div class="flex items-center gap-1.5 ml-auto shrink-0">
-                                    <button id="grammarToggleBtn" onclick="toggleGrammarSection()" class="h-7 px-4 min-w-[105px] sm:min-w-[125px] rounded-lg bg-[#7f1d1d] hover:bg-[#991b1b] border border-red-400/60 active:scale-95 text-white text-[11px] font-semibold flex items-center justify-center gap-1.5 transition shadow-sm cursor-pointer">
+                                    <!-- Prominent Red Sentence/Grammar Button -->
+                                    <button id="grammarToggleBtn" onclick="toggleGrammarSection()" class="h-7 px-4 min-w-[105px] sm:min-w-[125px] rounded-lg bg-red-600 hover:bg-red-500 border-2 border-red-300 active:scale-95 text-white text-[11px] font-bold flex items-center justify-center gap-1.5 transition shadow-md cursor-pointer">
                                         <i class="fas fa-spell-check text-[10px]"></i>
                                         <span class="hidden sm:inline">ව්‍යාකරණ නීති</span>
                                         <span class="sm:hidden">ව්‍යාකරණ</span>
@@ -696,11 +760,12 @@
                             <div class="pt-0.5 space-y-1">
                                 <div class="pr-14 min-w-0 flex flex-wrap items-center gap-5 sm:gap-6">
                                     <h3 id="selectedWord" onclick="toggleQuickWordInfo()" title="සමාන පද සහ වෙනත් විස්තර බැලීමට Click කරන්න" class="text-xl font-bold text-yellow-300 hover:text-yellow-200 underline decoration-dotted decoration-yellow-300/60 underline-offset-4 drop-shadow-sm break-words leading-tight cursor-pointer transition active:scale-95">Word</h3>
-                                    <button type="button" id="wordPosBadge" onclick="togglePosTooltip()" title="සංකේතවල තේරුම් බැලීමට Click කරන්න" class="hidden shrink-0 ml-1 px-2.5 py-1 rounded-lg bg-blue-900 hover:bg-blue-800 text-white border border-sky-300/80 text-xs font-bold tracking-wide leading-none cursor-pointer transition active:scale-95 shadow-sm lowercase"></button>
+                                    <!-- V1 / N badge -->
+                                    <button type="button" id="wordPosBadge" onclick="togglePosTooltip()" title="සංකේතවල තේරුම් බැලීමට Click කරන්න" class="hidden shrink-0 ml-1 px-2.5 py-1 rounded-lg bg-blue-700 hover:bg-blue-600 text-white border border-blue-300/80 text-xs font-bold tracking-wide leading-none cursor-pointer transition active:scale-95 shadow-sm lowercase"></button>
                                 </div>
                                 <div class="flex items-center gap-3 w-full">
                                     <div class="flex-1 border-t divider-h-black"></div>
-                                    <button onclick="speakCurrentWord()" id="wordSpeakBtn" class="w-10 h-10 -my-3 rounded-full bg-blue-600 hover:bg-blue-500 text-white flex items-center justify-center shrink-0 transition shadow-md cursor-pointer z-10" title="වචනය සහ පරිවර්තනය දෙකම අසන්න">
+                                    <button onclick="speakCurrentWord()" id="wordSpeakBtn" class="w-10 h-10 -my-3 rounded-full bg-teal-600 hover:bg-teal-500 text-white flex items-center justify-center shrink-0 transition shadow-md cursor-pointer z-10" title="වචනය සහ පරිවර්තනය දෙකම අසන්න">
                                         <i class="fas fa-volume-up text-base"></i>
                                     </button>
                                 </div>
@@ -723,13 +788,12 @@
                                 </div>
                             </div>
 
-                            <div id="posTooltip" class="hidden mt-3 p-3.5 rounded-xl bg-sky-50 text-slate-800 border-2 border-sky-300 text-xs space-y-2.5 shadow-sm">
-                                <div class="flex items-center justify-between border-b border-sky-300/80 pb-1.5">
-                                    <p id="posTooltipTitle" class="font-bold text-sky-950 flex items-center flex-wrap gap-1.5"></p>
+                            <div id="posTooltip" class="hidden mt-3 p-3.5 rounded-xl bg-blue-50 text-slate-800 border-2 border-blue-300 text-xs space-y-2.5 shadow-sm">
+                                <div class="flex items-center justify-between border-b border-blue-300/80 pb-1.5">
+                                    <p id="posTooltipTitle" class="font-bold text-blue-950 flex items-center flex-wrap gap-1.5"></p>
                                     <button type="button" onclick="togglePosTooltip()" class="text-slate-500 hover:text-slate-800 p-0.5"><i class="fas fa-times"></i></button>
                                 </div>
                                 <div id="posTooltipDesc" class="text-slate-800 leading-relaxed space-y-2"></div>
-                                <div id="posVerbTableWrap" class="hidden pt-2 border-t border-sky-300/80"></div>
                             </div>
                         </div>
 
@@ -750,12 +814,12 @@
                                     </button>
                                 </div>
                                 <div class="pr-14 min-w-0">
-                                    <p id="sentenceMeaning" class="text-sm sm:text-base font-semibold text-emerald-300"></p>
+                                    <p id="sentenceMeaning" class="text-sm sm:text-base font-semibold text-white"></p>
                                 </div>
                             </div>
                         </div>
 
-                        <div id="wordDictSection" class="p-4 sm:p-5 bg-violet-50 text-slate-800 border-t-2 border-sky-300 hidden transition-colors duration-300">
+                        <div id="wordDictSection" class="p-4 sm:p-5 bg-violet-50 text-slate-800 border-t-2 border-blue-300 hidden transition-colors duration-300">
                             <div class="flex items-center justify-between mb-3 pb-2 border-b-2 border-violet-200">
                                 <span class="text-xs font-bold uppercase tracking-wider text-indigo-900 flex items-center gap-1.5">
                                     <i class="fas fa-book-medical text-indigo-600"></i> ව්‍යාකරණ වර්ගය, නීති සහ වෙනත් තේරුම් (Grammar & Dictionary)
@@ -768,15 +832,15 @@
                         </div>
                     </div>
 
-                    <!-- Full Page Translation Panel -->
-                    <div id="fullTransPanel" class="hidden bg-[#0f766e] text-stone-100 rounded-2xl shadow-md border border-slate-600/80 overflow-hidden w-full">
+                    <!-- Full Page Translation Panel (Muted matte green background, pure white text) -->
+                    <div id="fullTransPanel" class="hidden bg-[#3f5445] text-white rounded-2xl shadow-md border border-slate-600/80 overflow-hidden w-full">
                         <div class="px-4 py-2.5 bg-slate-800 flex items-center justify-between gap-2 border-b border-slate-700">
                             <span class="text-xs sm:text-sm font-bold flex items-center gap-2 text-emerald-100 min-w-0">
                                 <i class="fas fa-globe text-emerald-400 shrink-0"></i>
                                 <span class="truncate">සම්පූර්ණ පරිවර්තන පිටුව</span>
                             </span>
                             <div class="flex items-center gap-1.5 shrink-0">
-                                <button type="button" id="fullTransSpeakBtn" onclick="speakFullTranslation()" class="uniform-action-btn rounded-lg bg-blue-600 hover:bg-blue-500 border-blue-400 text-white shadow-sm transition" title="Listen">
+                                <button type="button" id="fullTransSpeakBtn" onclick="speakFullTranslation()" class="uniform-action-btn rounded-lg bg-blue-600 hover:bg-blue-500 border-blue-400 text-white shadow-sm transition" title="Listen / Stop">
                                     <i id="fullTransSpeakIcon" class="fas fa-volume-up text-[11px]"></i>
                                 </button>
                                 <button type="button" onclick="closeFullTransPanel()" class="w-7 h-7 rounded-lg bg-slate-700 hover:bg-rose-600 border border-slate-500 text-slate-200 hover:text-white flex items-center justify-center transition shadow-sm shrink-0" title="Close">
@@ -784,7 +848,7 @@
                                 </button>
                             </div>
                         </div>
-                        <div id="fullTransBodyBox" class="p-4 sm:p-6 max-h-[420px] overflow-y-auto bg-[#0f766e] text-stone-100 transition-colors duration-200" style="background-color: #0f766e; color: #f1f5f0; font-size: 16px;">
+                        <div id="fullTransBodyBox" class="p-4 sm:p-6 max-h-[420px] overflow-y-auto bg-[#3f5445] text-white transition-colors duration-200" style="background-color: #3f5445; color: #ffffff; font-size: 16px;">
                             <div id="fullTransText" class="leading-relaxed space-y-4"></div>
                         </div>
                         <div class="px-2 sm:px-3 py-1.5 bg-slate-800 border-t border-slate-700 grid grid-cols-2 gap-2 sm:gap-2.5 text-[10px] w-full">
@@ -803,11 +867,11 @@
                                     <i class="fas fa-palette text-[14px] text-slate-200 leading-none shrink-0"></i>
                                     <button type="button" onclick="setTransBg('#fef9c3')" class="w-4 h-4 rounded-full border border-slate-300 bg-[#fef9c3] hover:scale-110 transition shrink-0 shadow-sm" title="ලා කහ"></button>
                                     <div class="relative w-4 h-4 rounded-full border border-white/80 overflow-hidden hover:scale-110 transition shrink-0 shadow-sm" style="background: conic-gradient(#ef4444, #f59e0b, #eab308, #22c55e, #3b82f6, #a855f7, #ec4899, #ef4444);" title="වෙනත් වර්ණයක් තෝරන්න">
-                                        <input type="color" id="transBgPicker" value="#0f766e" oninput="setTransBg(this.value)" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer">
+                                        <input type="color" id="transBgPicker" value="#3f5445" oninput="setTransBg(this.value)" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer">
                                     </div>
                                     <button type="button" id="savedTransBgBtn" onclick="applySavedTransBg()" class="hidden w-4 h-4 rounded-full border border-white/90 hover:scale-110 transition shrink-0 shadow-sm" title="සුරැකි වර්ණය"></button>
                                 </div>
-                                <button type="button" onclick="resetTransBg()" class="w-7 h-5 ml-1 pl-2 border-l border-slate-500/80 text-[11px] text-slate-200 hover:text-white flex items-center justify-center transition shrink-0" title="Default කොළ වර්ණයට Reset කරන්න">
+                                <button type="button" onclick="resetTransBg()" class="w-7 h-5 ml-1 pl-2 border-l border-slate-500/80 text-[11px] text-slate-200 hover:text-white flex items-center justify-center transition shrink-0" title="Default මැරුණු කොළ වර්ණයට Reset කරන්න">
                                     <i class="fas fa-undo"></i>
                                 </button>
                             </div>
@@ -912,7 +976,7 @@
         </div>
     </footer>
 
-    <!-- Contact Us Modal -->
+    <!-- Contact Us / Support Modal -->
     <div id="contactModal" onclick="if(event.target === this) toggleContactModal()" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
         <div class="bg-slate-100 dark:bg-slate-900 rounded-2xl shadow-2xl w-full max-w-md overflow-hidden border border-slate-300 dark:border-slate-700 max-h-[85vh] overflow-y-auto">
             <div class="bg-[#1b3a54] text-white px-5 py-3.5 flex items-center justify-between">
@@ -927,18 +991,25 @@
                 <div id="modalProfileBox" class="hidden flex justify-center">
                     <img id="modalProfileImg" src="" alt="Creator Photo" class="w-20 h-20 rounded-full object-cover border-2 border-blue-500 shadow-md">
                 </div>
-                <p id="publicAboutDisplay" class="text-[11px] text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-xl p-3 leading-relaxed font-medium">English & Sinhala Language Smart Story Books & Easy Reader — පහසුවෙන් භාෂා ඉගෙනීම සඳහා නිර්මාණය කරන ලද මෘදුකාංගයකි.</p>
-                <div class="grid grid-cols-2 gap-2.5">
-                    <a id="publicPhoneLink" href="tel:0712391560" class="flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold shadow-md transition">
-                        <i class="fas fa-phone-alt"></i>
-                        <span id="publicPhoneDisplay">0712391560</span>
-                    </a>
-                    <a id="publicWhatsappLink" href="https://wa.me/94712391560" target="_blank" rel="noopener" class="flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-md transition">
-                        <i class="fab fa-whatsapp text-sm"></i>
-                        <span>WhatsApp</span>
-                    </a>
+                <div class="space-y-1">
+                    <span class="inline-block px-2.5 py-0.5 rounded-md bg-blue-700 text-white text-[10px] font-bold uppercase tracking-wide">අප ගැන / About</span>
+                    <p id="publicAboutDisplay" class="text-[11px] text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800/80 border border-blue-200 dark:border-slate-700 rounded-xl p-3 leading-relaxed font-medium">English & Sinhala Language Smart Story Books & Easy Reader — පහසුවෙන් භාෂා ඉගෙනීම සඳහා නිර්මාණය කරන ලද මෘදුකාංගයකි.</p>
+                </div>
+                <div class="space-y-1.5">
+                    <span class="inline-block px-2.5 py-0.5 rounded-md bg-emerald-700 text-white text-[10px] font-bold uppercase tracking-wide">සෘජු සම්බන්ධතා / Direct Contact</span>
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <a id="publicPhoneLink" href="tel:0712391560" class="flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold shadow-md transition">
+                            <i class="fas fa-phone-alt"></i>
+                            <span id="publicPhoneDisplay">0712391560</span>
+                        </a>
+                        <a id="publicWhatsappLink" href="https://wa.me/94712391560" target="_blank" rel="noopener" class="flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-md transition">
+                            <i class="fab fa-whatsapp text-sm"></i>
+                            <span>WhatsApp</span>
+                        </a>
+                    </div>
                 </div>
                 <form id="contactForm" onsubmit="submitContactForm(event)" class="space-y-3 border-t border-slate-200 dark:border-slate-800 pt-3">
+                    <span class="inline-block px-2.5 py-0.5 rounded-md bg-purple-700 text-white text-[10px] font-bold uppercase tracking-wide">පණිවිඩයක් යවන්න / Send Message</span>
                     <p class="text-[11px] text-slate-500 dark:text-slate-400">ඔබේ අදහස්, යෝජනා හෝ පණිවිඩය පහතින් ලියා යොමු කරන්න.</p>
                     <div>
                         <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">ඔබේ නම</label>
@@ -999,10 +1070,9 @@
         </div>
     </div>
 
-    <!-- Add New Books Modal (UPDATED) -->
+    <!-- Add New Books Modal -->
     <div id="adminModal" onclick="if(event.target === this) toggleAdminModal()" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-3">
         <div class="bg-slate-100 dark:bg-slate-900 rounded-2xl shadow-2xl w-full max-w-xl overflow-hidden border border-slate-300 dark:border-slate-700 flex flex-col max-h-[92vh]">
-            <!-- Header -->
             <div class="bg-slate-900 text-white px-4 py-3 flex items-center justify-between shrink-0">
                 <h3 class="font-bold text-sm flex items-center">
                     <i class="fas fa-book-medical mr-2 text-amber-300"></i> Add New Books
@@ -1012,15 +1082,12 @@
                 </button>
             </div>
 
-            <!-- Body -->
             <div class="p-4 space-y-3 overflow-y-auto flex-1">
-                <!-- Inline Validation Error Box -->
                 <div id="adminValidationError" class="hidden p-2.5 rounded-xl bg-rose-50 dark:bg-rose-950/60 border border-rose-400 text-rose-700 dark:text-rose-200 text-xs font-semibold flex items-start gap-2">
                     <i class="fas fa-exclamation-triangle mt-0.5 shrink-0 text-rose-500"></i>
                     <span id="adminValidationErrorText"></span>
                 </div>
 
-                <!-- Step 1: Select Language (MUST BE FIRST) -->
                 <div class="space-y-1.5">
                     <label class="flex items-center gap-1.5 text-[11px] font-bold text-slate-900 dark:text-slate-100">
                         <span class="inline-flex items-center justify-center w-5 h-5 rounded-md bg-indigo-600 text-white text-[10px] font-extrabold tabular-nums shrink-0 shadow-sm">1</span>
@@ -1067,7 +1134,6 @@
                     </div>
                 </div>
 
-                <!-- Step 2 & 3: Select Folder & Create Folder -->
                 <div id="adminStepFolderBox" class="space-y-3 transition-all">
                     <div class="space-y-1.5">
                         <label class="flex items-center gap-1.5 text-[11px] font-bold text-slate-900 dark:text-slate-100">
@@ -1109,15 +1175,14 @@
                             <span>නව Folder එකක් සාදන්න</span>
                         </label>
                         <div class="flex items-stretch w-full gap-0" onclick="if(!ensureLangSelected()){event.preventDefault(); event.stopPropagation();}">
-                            <input type="text" id="newFolderNameInput" placeholder="නව Folder / Sub-folder නම..." class="flex-1 min-w-0 px-3 py-2 border border-r-0 border-amber-500/60 dark:border-amber-600/60 rounded-l-lg rounded-r-none text-xs text-slate-800 dark:text-slate-100 bg-white dark:bg-slate-900 focus:outline-none focus:ring-0 focus:border-amber-600">
-                            <button type="button" id="createFolderAdminBtn" onclick="createFolderFromAdmin()" class="w-[86px] h-[34px] bg-amber-600 hover:bg-amber-700 border border-amber-600 text-white rounded-r-lg rounded-l-none text-xs font-bold shrink-0 transition shadow-sm flex items-center justify-center gap-1" title="සාදන්න">
+                            <input type="text" id="newFolderNameInput" placeholder="නව Folder / Sub-folder නම..." class="flex-1 min-w-0 px-3 py-2 border-2 border-r-0 border-amber-600 dark:border-amber-500 rounded-l-lg rounded-r-none text-xs text-slate-900 dark:text-slate-900 bg-white dark:bg-white focus:outline-none focus:ring-0 focus:border-amber-700">
+                            <button type="button" id="createFolderAdminBtn" onclick="createFolderFromAdmin()" class="w-[86px] h-[36px] bg-amber-600 hover:bg-amber-700 border-2 border-amber-600 text-white rounded-r-lg rounded-l-none text-xs font-bold shrink-0 transition shadow-sm flex items-center justify-center gap-1" title="සාදන්න">
                                 <i class="fas fa-folder-plus text-[11px]"></i><span>සාදන්න</span>
                             </button>
                         </div>
                     </div>
                 </div>
 
-                <!-- Step 4: Source Format -->
                 <div id="adminStepSourceBox" class="space-y-1.5 transition-all">
                     <label class="flex items-center gap-1.5 text-[11px] font-bold text-slate-900 dark:text-slate-100">
                         <span class="inline-flex items-center justify-center w-5 h-5 rounded-md bg-teal-600 text-white text-[10px] font-extrabold tabular-nums shrink-0 shadow-sm">4</span>
@@ -1164,13 +1229,12 @@
                     </div>
                 </div>
 
-                <!-- Step 5: Book Title, File Input, Enhanced Progress Bar & Large Content Box -->
                 <div id="adminStepContentBox" class="p-3.5 rounded-2xl border border-slate-600/70 bg-slate-800 dark:bg-slate-950 shadow-lg space-y-3 transition-all">
                     <div>
                         <label class="flex items-center gap-1.5 text-[11px] font-bold text-slate-100 mb-1.5">
                             <span>පොතේ මාතෘකාව (Book Title)</span>
                         </label>
-                        <input type="text" id="bookTitleInput" placeholder="ගොනුවේ නම ස්වයංක්‍රීයව පැමිණේ..." class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-xs font-semibold text-slate-900 bg-white focus:outline-none focus:ring-2 focus:ring-sky-400 shadow-sm">
+                        <input type="text" id="bookTitleInput" placeholder="ගොනුවේ නම ස්වයංක්‍රීයව පැමිණේ..." class="w-full px-3.5 py-2.5 border border-yellow-300 rounded-xl text-xs font-semibold text-slate-900 placeholder:text-slate-500/60 bg-yellow-100 focus:outline-none focus:ring-2 focus:ring-amber-400 shadow-sm">
                     </div>
 
                     <div id="pdfGroup" class="hidden space-y-2 p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700">
@@ -1221,12 +1285,11 @@
                             </label>
                             <span id="adminContentStats" class="text-[10px] font-semibold text-sky-300"></span>
                         </div>
-                        <textarea id="textInput" rows="10" oninput="updateAdminContentStats()" placeholder="පොතේ සම්පූර්ණ පාඨය මෙහි දිස්වේ (දිග වැඩි නම් ඉහළ පහළට scroll කර බැලිය හැක)..." class="w-full min-h-[210px] max-h-[420px] p-4 border border-slate-300 rounded-xl text-xs sm:text-sm leading-relaxed text-slate-900 bg-white shadow-inner focus:outline-none focus:ring-2 focus:ring-sky-400 overflow-y-scroll resize-y"></textarea>
+                        <textarea id="textInput" rows="10" oninput="updateAdminContentStats()" placeholder="පොතේ සම්පූර්ණ පාඨය මෙහි දිස්වේ (දිග වැඩි නම් ඉහළ පහළට scroll කර බැලිය හැක)..." class="w-full min-h-[210px] max-h-[420px] p-4 border border-yellow-300 rounded-xl text-xs sm:text-sm leading-relaxed text-slate-900 placeholder:text-slate-500/60 bg-yellow-100 shadow-inner focus:outline-none focus:ring-2 focus:ring-amber-400 overflow-y-scroll resize-y"></textarea>
                     </div>
                 </div>
             </div>
 
-            <!-- Footer Buttons -->
             <div class="px-4 py-3 bg-slate-200/80 dark:bg-slate-800/90 border-t border-slate-300 dark:border-slate-700 flex items-center justify-end gap-2.5 shrink-0">
                 <button type="button" onclick="toggleAdminModal()" class="px-5 py-3 bg-[#6e1a24] hover:bg-[#57141c] text-white rounded-xl text-xs font-bold shadow-md transition">අවලංගු කරන්න</button>
                 <button type="button" id="addBookBtn" onclick="addBook()" class="px-6 py-3 bg-slate-800 hover:bg-slate-700 border border-slate-600/70 text-white rounded-xl text-xs font-bold flex items-center space-x-1.5 shadow-md transition">
@@ -1420,9 +1483,9 @@
         });
 
         const POS_DEFINITIONS = {
-            noun: { code: 'n', en: 'Noun / Naming Word', si: 'නාම පදය', descEn: 'A word used to identify a person, place, thing, animal, or idea.', descSi: 'පුද්ගලයෙක්, ස්ථානයක්, දෙයක්, සතෙක් හෝ අදහසක් හැඳින්වීමට භාවිතා කරන වචනයකි.' },
-            verb: { code: 'v1', en: 'Verb / Action Word', si: 'ක්‍රියා පදය', descEn: 'A word describing an action, state, or occurrence.', descSi: 'යම් ක්‍රියාවක්, තත්ත්වයක් හෝ සිදුවීමක් දක්වන පදයකි.' },
-            adjective: { code: 'adj', en: 'Adjective / Describing Word', si: 'නාම විශේෂණය', descEn: 'A word that describes or modifies a noun.', descSi: 'නාම පදයක ගුණය, ප්‍රමාණය හෝ ස්වභාවය විස්තර කරන වචනයකි.' },
+            noun: { code: 'n', en: 'Noun / Naming', si: 'නාම පදය', descEn: 'A word used to identify a person, place, thing, animal, or idea.', descSi: 'පුද්ගලයෙක්, ස්ථානයක්, දෙයක්, සතෙක් හෝ අදහසක් හැඳින්වීමට භාවිතා කරන වචනයකි.' },
+            verb: { code: 'v1', en: 'Verb / Action', si: 'ක්‍රියා පදය', descEn: 'A word describing an action, state, or occurrence.', descSi: 'යම් ක්‍රියාවක්, තත්ත්වයක් හෝ සිදුවීමක් දක්වන පදයකි.' },
+            adjective: { code: 'adj', en: 'Adj. / Describing', si: 'නාම විශේෂණය', descEn: 'A word that describes or modifies a noun.', descSi: 'නාම පදයක ගුණය, ප්‍රමාණය හෝ ස්වභාවය විස්තර කරන වචනයකි.' },
             adverb: { code: 'adv', en: 'Adverb', si: 'ක්‍රියා විශේෂණය', descEn: 'A word that modifies a verb, adjective, or another adverb.', descSi: 'ක්‍රියාවක් සිදුවන ආකාරය, වේලාව හෝ ස්ථානය විස්තර කරන වචනයකි.' },
             pronoun: { code: 'pron', en: 'Pronoun', si: 'සර්වනාම පදය', descEn: 'A word that replaces a noun (e.g., he, she, it, they).', descSi: 'නාම පදයක් වෙනුවට යොදන වචනයකි (උදා: ඔහු, ඇය, එය, ඔවුන්).' },
             preposition: { code: 'prep', en: 'Preposition', si: 'නිපාත පදය', descEn: 'A word showing relationship in time, place, or direction.', descSi: 'ස්ථානය, කාලය හෝ දිශාව අනුව වචන අතර සම්බන්ධය දක්වන පදයකි.' },
@@ -1456,29 +1519,33 @@
 
         function buildVerbTableHtml(forms, targetLang = 'si') {
             if (!forms) return '';
-            const highlight = (label) => (forms.activeForm || '').toLowerCase().includes(label)
-                ? 'bg-amber-100 font-bold text-slate-900 border-2 border-amber-400'
-                : 'bg-white text-slate-800 border border-sky-200';
+            const isActive = (label) => (forms.activeForm || '').toLowerCase().includes(label);
+            const thHighlight = (label) => isActive(label)
+                ? 'bg-amber-200 text-slate-900 border-2 border-amber-500 border-b-0'
+                : 'bg-blue-100 text-slate-900 border-b-2 border-blue-300';
+            const tdHighlight = (label) => isActive(label)
+                ? 'bg-amber-100 font-bold text-slate-900 border-2 border-amber-500 border-t-0'
+                : 'bg-white text-slate-800 border border-blue-200';
             const meanLabel = targetLang === 'si'
                 ? { v1: 'මූලික රූපය', v2: 'අතීත කාලය', v3: 'කෘදන්ත රූපය', v4: 'සිදුවෙමින් පවතින' }
                 : { v1: 'Base Form', v2: 'Past Simple', v3: 'Past Participle', v4: '-ing Form' };
             return `
-            <div class="overflow-x-auto rounded-xl border-2 border-sky-400 shadow-sm mt-2 bg-white">
+            <div class="overflow-x-auto rounded-xl border-2 border-blue-400 shadow-sm mt-2 bg-white">
                 <table class="w-full text-[11px] text-left border-collapse">
                     <thead>
-                        <tr class="bg-sky-100 text-slate-900 border-b-2 border-sky-300">
-                            <th class="py-2 px-2.5 border-r border-sky-300"><span class="pos-sym-badge">v1</span><span class="block text-[10px] font-semibold text-slate-700 mt-1">(Base / ${meanLabel.v1})</span></th>
-                            <th class="py-2 px-2.5 border-r border-sky-300"><span class="pos-sym-badge">v2</span><span class="block text-[10px] font-semibold text-slate-700 mt-1">(Past / ${meanLabel.v2})</span></th>
-                            <th class="py-2 px-2.5 border-r border-sky-300"><span class="pos-sym-badge">v3</span><span class="block text-[10px] font-semibold text-slate-700 mt-1">(P.P. / ${meanLabel.v3})</span></th>
-                            <th class="py-2 px-2.5"><span class="pos-sym-badge">v4</span><span class="block text-[10px] font-semibold text-slate-700 mt-1">(ing / ${meanLabel.v4})</span></th>
+                        <tr>
+                            <th class="py-2 px-2.5 ${thHighlight('v1')} border-r border-blue-300"><span class="pos-sym-badge" style="background-color:#1d4ed8;">v1</span><span class="block text-[10px] font-semibold text-slate-700 mt-1">(Base / ${meanLabel.v1})</span></th>
+                            <th class="py-2 px-2.5 ${thHighlight('v2')} border-r border-blue-300"><span class="pos-sym-badge" style="background-color:#1d4ed8;">v2</span><span class="block text-[10px] font-semibold text-slate-700 mt-1">(Past / ${meanLabel.v2})</span></th>
+                            <th class="py-2 px-2.5 ${thHighlight('v3')} border-r border-blue-300"><span class="pos-sym-badge" style="background-color:#1d4ed8;">v3</span><span class="block text-[10px] font-semibold text-slate-700 mt-1">(P.P. / ${meanLabel.v3})</span></th>
+                            <th class="py-2 px-2.5 ${thHighlight('v4')}"><span class="pos-sym-badge" style="background-color:#1d4ed8;">v4</span><span class="block text-[10px] font-semibold text-slate-700 mt-1">(ing / ${meanLabel.v4})</span></th>
                         </tr>
                     </thead>
                     <tbody>
                         <tr>
-                            <td class="py-2 px-2.5 ${highlight('v1')} border-r border-sky-200 font-semibold">${forms.v1}</td>
-                            <td class="py-2 px-2.5 ${highlight('v2')} border-r border-sky-200 font-semibold">${forms.v2}</td>
-                            <td class="py-2 px-2.5 ${highlight('v3')} border-r border-sky-200 font-semibold">${forms.v3}</td>
-                            <td class="py-2 px-2.5 ${highlight('v4')} font-semibold">${forms.v4}</td>
+                            <td class="py-2 px-2.5 ${tdHighlight('v1')} border-r border-blue-200 font-semibold">${forms.v1}</td>
+                            <td class="py-2 px-2.5 ${tdHighlight('v2')} border-r border-blue-200 font-semibold">${forms.v2}</td>
+                            <td class="py-2 px-2.5 ${tdHighlight('v3')} border-r border-blue-200 font-semibold">${forms.v3}</td>
+                            <td class="py-2 px-2.5 ${tdHighlight('v4')} font-semibold">${forms.v4}</td>
                         </tr>
                     </tbody>
                 </table>
@@ -1544,6 +1611,7 @@
         let wordHighlightRaf = null;
         let isReadingFull = false;
         let isReadingFullTrans = false;
+        let isAutoPageRead = false;
         let isCreatingNewPage = false;
         let isMuted = false;
         let isScrollLocked = localStorage.getItem('etw_scroll_lock') === 'true';
@@ -1727,7 +1795,7 @@
             if (label) label.innerText = isReadingFull ? 'Stop' : 'Play';
         }
 
-        /* ====== UPDATED & FIXED SPEECH ENGINE (Smooth Highlight + iOS/Apple Fix + No Freezing) ====== */
+        /* ====== SPEECH ENGINE ====== */
         const SpeechEngine = {
             audio: null,
             audioCtx: null,
@@ -1754,7 +1822,6 @@
                     load();
                     speechSynthesis.onvoiceschanged = load;
                 }
-                // Unlock audio on first touch/click for iOS Safari
                 const firstGesture = () => {
                     this.unlock();
                     document.removeEventListener('touchstart', firstGesture, true);
@@ -1776,7 +1843,6 @@
                     if (Ctx) {
                         if (!this.audioCtx) this.audioCtx = new Ctx();
                         if (this.audioCtx.state === 'suspended') this.audioCtx.resume().catch(() => {});
-                        // Play silent 1-frame buffer to unlock iOS Web Audio
                         const buf = this.audioCtx.createBuffer(1, 1, 22050);
                         const src = this.audioCtx.createBufferSource();
                         src.buffer = buf;
@@ -1936,6 +2002,7 @@
                     setReadingFullTransButtonState(false);
                     if (options.blinkBtnId) setSpeakBtnBlink(options.blinkBtnId, false);
                     if (options.clearSelectionOnEnd) clearSelectionHighlights();
+                    if (typeof options.onComplete === 'function') options.onComplete();
                 }
             },
             updatePauseButtonUI(paused) {
@@ -2069,7 +2136,6 @@
                             };
                             this.audio.onended = finish;
                             this.audio.onerror = finish;
-                            // Safety timeout to avoid getting stuck
                             const maxMs = Math.max(6000, (text.length * 140) / Math.max(0.5, style.rate));
                             safetyTimer = setTimeout(finish, maxMs);
                             const p = this.audio.play();
@@ -2144,7 +2210,6 @@
                         }
                     };
 
-                    // On iOS/Safari & desktop, prefer native Web Speech API when available for English for instant response + accurate boundary events
                     if (style.style !== 'gtts' && trySpeechSynth()) return;
                     playGoogleFallback();
                 });
@@ -2158,7 +2223,7 @@
 
         document.addEventListener('click', (e) => {
             if (!isReadingFull && !SpeechEngine.speakingNow) return;
-            if (e.target.closest('#readFullBtn') || e.target.closest('#audioPlayerBar') || e.target.closest('#fullTransSpeakBtn') || e.target.closest('#wordSpeakBtn') || e.target.closest('#sentenceSpeakBtn')) return;
+            if (e.target.closest('#readFullBtn') || e.target.closest('#audioPlayerBar') || e.target.closest('#fullTransSpeakBtn') || e.target.closest('#autoPageReadBtn') || e.target.closest('#wordSpeakBtn') || e.target.closest('#sentenceSpeakBtn')) return;
             if (e.target.closest('#contentArea')) { stopAudio(); showToast('කියවීම නතර කරන ලදී.'); }
         });
 
@@ -2518,17 +2583,15 @@
             const posBadge = document.getElementById('wordPosBadge');
             const posTitle = document.getElementById('posTooltipTitle');
             const posDesc = document.getElementById('posTooltipDesc');
-            const posVerbTableWrap = document.getElementById('posVerbTableWrap');
             const quickContent = document.getElementById('wordQuickInfoContent');
             const dictContent = document.getElementById('wordDictContent');
 
             currentWordDictData = null;
             if (posBadge) posBadge.classList.add('hidden');
-            if (posVerbTableWrap) { posVerbTableWrap.classList.add('hidden'); posVerbTableWrap.innerHTML = ''; }
             const target = document.getElementById('langSelect')?.value || currentLang || 'si';
 
             if (!clean) {
-                if (dictContent) dictContent.innerHTML = `<div class="p-3 rounded-xl bg-sky-50 border-2 border-sky-200 space-y-2"><p class="font-bold text-slate-900">${word} → ${wordTranslation}</p><p class="text-xs text-slate-700">මෙම වචනය සඳහා ද්විභාෂා පරිවර්තනය ඉහත දක්වා ඇත.</p></div>`;
+                if (dictContent) dictContent.innerHTML = `<div class="p-3 rounded-xl bg-blue-50 border-2 border-blue-200 space-y-2"><p class="font-bold text-slate-900">${word} → ${wordTranslation}</p><p class="text-xs text-slate-700">මෙම වචනය සඳහා ද්විභාෂා පරිවර්තනය ඉහත දක්වා ඇත.</p></div>`;
                 return;
             }
             try {
@@ -2552,25 +2615,31 @@
                 }
                 const badgeLabel = badgeParts.join(' / ');
                 if (posBadge) { posBadge.innerText = badgeLabel; posBadge.classList.remove('hidden'); }
-                if (posTitle) posTitle.innerHTML = `<span>${word} —</span> <span class="pos-sym-badge">${badgeLabel}</span>`;
+                if (posTitle) posTitle.innerHTML = `<span>${word} —</span> <span class="pos-sym-badge" style="background-color:#1d4ed8;">${badgeLabel}</span>`;
                 if (posDesc) {
                     const relevantItems = [];
-                    if (isVerb && verbForms) relevantItems.push(`<div class="p-2.5 rounded-xl bg-amber-50 border border-amber-300"><span class="pos-sym-badge">${verbForms.activeForm.toLowerCase()}</span> <span class="font-bold text-slate-900">(${POS_DEFINITIONS.verb.si} / ${POS_DEFINITIONS.verb.en})</span><p class="text-slate-700 mt-1">${POS_DEFINITIONS.verb.descSi}</p><p class="text-[11px] text-slate-600 italic mt-0.5">${POS_DEFINITIONS.verb.descEn}</p></div>`);
-                    if (isNoun) relevantItems.push(`<div class="p-2.5 rounded-xl bg-emerald-50 border border-emerald-300"><span class="pos-sym-badge">n</span> <span class="font-bold text-slate-900">(${POS_DEFINITIONS.noun.si} / ${POS_DEFINITIONS.noun.en})</span><p class="text-slate-700 mt-1">${POS_DEFINITIONS.noun.descSi}</p><p class="text-[11px] text-slate-600 italic mt-0.5">${POS_DEFINITIONS.noun.descEn}</p></div>`);
-                    meanings.forEach((m, idx) => {
+                    if (isVerb && verbForms) relevantItems.push(`<div class="p-2.5 rounded-xl bg-blue-50 border-2 border-blue-300"><div class="flex items-center gap-1.5 whitespace-nowrap overflow-hidden"><span class="pos-sym-badge" style="background-color:#1d4ed8;">${verbForms.activeForm.toLowerCase()}</span> <span class="font-bold text-slate-900 text-[11px] truncate">${POS_DEFINITIONS.verb.en} (${POS_DEFINITIONS.verb.si})</span></div><p class="text-slate-700 mt-1">${POS_DEFINITIONS.verb.descSi}</p><p class="text-[11px] text-slate-600 italic mt-0.5">${POS_DEFINITIONS.verb.descEn}</p></div>`);
+                    if (isNoun) relevantItems.push(`<div class="p-2.5 rounded-xl bg-emerald-50 border-2 border-emerald-300"><div class="flex items-center gap-1.5 whitespace-nowrap overflow-hidden"><span class="pos-sym-badge" style="background-color:#047857;">n</span> <span class="font-bold text-slate-900 text-[11px] truncate">${POS_DEFINITIONS.noun.en} (${POS_DEFINITIONS.noun.si})</span></div><p class="text-slate-700 mt-1">${POS_DEFINITIONS.noun.descSi}</p><p class="text-[11px] text-slate-600 italic mt-0.5">${POS_DEFINITIONS.noun.descEn}</p></div>`);
+                    const seenTooltipPos = new Set(['verb', 'noun']);
+                    const tooltipThemes = [
+                        { card: 'bg-purple-50 border-purple-300', badge: '#6d28d9' },
+                        { card: 'bg-amber-50 border-amber-300', badge: '#b45309' },
+                        { card: 'bg-rose-50 border-rose-300', badge: '#be123c' }
+                    ];
+                    let tIdx = 0;
+                    meanings.forEach((m) => {
                         const pk = (m.partOfSpeech || '').toLowerCase();
-                        if (pk !== 'verb' && pk !== 'noun' && POS_DEFINITIONS[pk]) {
+                        if (!seenTooltipPos.has(pk) && POS_DEFINITIONS[pk]) {
+                            seenTooltipPos.add(pk);
                             const meta = POS_DEFINITIONS[pk];
-                            const cardTheme = idx % 2 === 0 ? 'bg-violet-50 border-violet-300' : 'bg-orange-50 border-orange-300';
-                            relevantItems.push(`<div class="p-2.5 rounded-xl border ${cardTheme}"><span class="pos-sym-badge">${meta.code}</span> <span class="font-bold text-slate-900">(${meta.si} / ${meta.en})</span><p class="text-slate-700 mt-1">${meta.descSi}</p></div>`);
+                            const th = tooltipThemes[tIdx % tooltipThemes.length];
+                            tIdx++;
+                            relevantItems.push(`<div class="p-2.5 rounded-xl border-2 ${th.card}"><div class="flex items-center gap-1.5 whitespace-nowrap overflow-hidden"><span class="pos-sym-badge" style="background-color:${th.badge};">${meta.code}</span> <span class="font-bold text-slate-900 text-[11px] truncate">${meta.en} (${meta.si})</span></div><p class="text-slate-700 mt-1">${meta.descSi}</p></div>`);
                         }
                     });
                     posDesc.innerHTML = relevantItems.join('');
                 }
-                if (isVerb && verbForms && posVerbTableWrap) {
-                    posVerbTableWrap.innerHTML = `<p class="text-[11px] font-bold text-sky-950 mb-1">ක්‍රියා පද අවස්ථා වගුව (Verb Forms Table):</p>` + buildVerbTableHtml(verbForms, target);
-                    posVerbTableWrap.classList.remove('hidden');
-                }
+
                 const allSyns = [...new Set(meanings.flatMap(m => m.synonyms || []))].slice(0, 8);
                 let synsHtml = '<span class="text-slate-500">සමාන පද සොයාගත නොහැකි විය.</span>';
                 if (allSyns.length) {
@@ -2581,34 +2650,66 @@
                     synsHtml = `<div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 mt-1">${synTransPairs.join('')}</div>`;
                 }
                 if (quickContent) {
-                    quickContent.innerHTML = `<p><strong class="text-slate-900">Phonetic:</strong> <span class="text-slate-700">${entry.phonetic || (entry.phonetics?.[0]?.text || '-')}</span></p><p><strong class="text-slate-900">Part of Speech:</strong> <span class="text-slate-800">${meanings.map(m => m.partOfSpeech).join(', ')}</span></p><div><strong class="text-slate-900">Synonyms (සමාන පද - ද්විභාෂා):</strong>${synsHtml}</div>`;
+                    quickContent.innerHTML = `<p><strong class="text-slate-900">Phonetic:</strong> <span class="text-slate-700">${entry.phonetic || (entry.phonetics?.[0]?.text || '-')}</span></p><p><strong class="text-slate-900">Part of Speech:</strong> <span class="text-slate-800">${[...new Set(meanings.map(m => m.partOfSpeech))].join(', ')}</span></p><div><strong class="text-slate-900">Synonyms (සමාන පද - ද්විභාෂා):</strong>${synsHtml}</div>`;
                 }
                 if (dictContent) {
                     const blocks = [];
-                    if (isVerb && verbForms) blocks.push(`<div class="p-3 rounded-xl bg-sky-50 border-2 border-sky-300 space-y-1.5 shadow-sm"><p class="font-bold text-sky-950 text-xs">ක්‍රියා පදයේ අවස්ථා 4 (Verb Forms — <span class="pos-sym-badge">v1</span> <span class="pos-sym-badge">v2</span> <span class="pos-sym-badge">v3</span> <span class="pos-sym-badge">v4</span>)</p>${buildVerbTableHtml(verbForms, target)}</div>`);
+                    if (isVerb && verbForms) {
+                        blocks.push(`<div class="w-full p-3 rounded-xl bg-blue-50 border-2 border-blue-300 space-y-1.5 shadow-sm">
+                            <div class="w-full bg-blue-700 text-white px-2.5 py-1.5 rounded-md shadow-sm flex items-center gap-1.5 whitespace-nowrap overflow-hidden">
+                                <span class="bg-white/20 px-1.5 py-0.5 rounded text-[11px] font-bold shrink-0">V</span>
+                                <p class="font-bold text-xs truncate">Verb Forms (ක්‍රියා පදයේ අවස්ථා)</p>
+                            </div>
+                            ${buildVerbTableHtml(verbForms, target)}
+                        </div>`);
+                    }
+                    const themeMap = {
+                        verb: { card: 'bg-blue-50 border-blue-300', header: 'bg-blue-700 text-white' },
+                        noun: { card: 'bg-emerald-50 border-emerald-300', header: 'bg-emerald-700 text-white' },
+                        adjective: { card: 'bg-purple-50 border-purple-300', header: 'bg-purple-700 text-white' },
+                        adverb: { card: 'bg-amber-50 border-amber-300', header: 'bg-amber-700 text-white' },
+                        pronoun: { card: 'bg-rose-50 border-rose-300', header: 'bg-rose-700 text-white' }
+                    };
                     const pastelCards = [
-                        'bg-amber-50 border-amber-300',
-                        'bg-emerald-50 border-emerald-300',
-                        'bg-orange-50 border-orange-300',
-                        'bg-sky-50 border-sky-300'
+                        { card: 'bg-emerald-50 border-emerald-300', header: 'bg-emerald-700 text-white' },
+                        { card: 'bg-purple-50 border-purple-300', header: 'bg-purple-700 text-white' },
+                        { card: 'bg-amber-50 border-amber-300', header: 'bg-amber-700 text-white' },
+                        { card: 'bg-blue-50 border-blue-300', header: 'bg-blue-700 text-white' }
                     ];
+                    const seenDictPos = new Set();
                     let cardIdx = 0;
-                    for (const m of meanings.slice(0, 3)) {
+                    for (const m of meanings) {
                         const posKey = (m.partOfSpeech || '').toLowerCase();
+                        if (seenDictPos.has(posKey)) continue;
+                        seenDictPos.add(posKey);
+                        if (seenDictPos.size > 4) break;
+
                         const pMeta = POS_DEFINITIONS[posKey] || { code: posKey, si: posKey, en: posKey, descSi: '', descEn: '' };
                         const firstDef = m.definitions?.[0]?.definition || '';
                         const firstEx = m.definitions?.[0]?.example || '';
                         const defSi = firstDef ? await fetchTranslation(firstDef, target) : '';
-                        const themeClass = pastelCards[cardIdx % pastelCards.length];
+                        const theme = themeMap[posKey] || pastelCards[cardIdx % pastelCards.length];
                         cardIdx++;
                         const sym = (posKey === 'verb' && verbForms ? verbForms.activeForm : pMeta.code).toLowerCase();
-                        blocks.push(`<div class="p-3 rounded-xl border-2 ${themeClass} space-y-1.5 shadow-sm"><div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-300/60 pb-1.5"><span class="font-bold text-slate-900 text-xs flex items-center flex-wrap gap-1"><span class="pos-sym-badge">${sym}</span> <span>(${pMeta.en})</span></span><span class="text-xs font-bold text-emerald-800">(${pMeta.si})</span></div>${pMeta.descSi ? `<p class="text-[11px] text-slate-800 bg-white/80 p-2 rounded-lg border border-slate-200">${pMeta.descSi} <br><span class="italic text-slate-600">${pMeta.descEn}</span></p>` : ''}${firstDef ? `<p class="text-xs text-slate-900"><strong>EN:</strong> ${firstDef}</p>` : ''}${defSi ? `<p class="text-xs text-emerald-800"><strong>${target.toUpperCase()}:</strong> ${defSi}</p>` : ''}${firstEx ? `<p class="text-[11px] italic text-slate-600"><strong>Example:</strong> "${firstEx}"</p>` : ''}</div>`);
+                        blocks.push(`<div class="w-full p-3 rounded-xl border-2 ${theme.card} space-y-1.5 shadow-sm">
+                            <div class="w-full flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-md ${theme.header} shadow-sm whitespace-nowrap overflow-hidden">
+                                <span class="font-bold text-[11px] sm:text-xs flex items-center gap-1.5 min-w-0 truncate">
+                                    <span class="bg-white/20 px-1.5 py-0.5 rounded text-[10px] font-bold lowercase shrink-0">${sym}</span>
+                                    <span class="truncate">${pMeta.en}</span>
+                                </span>
+                                <span class="text-[11px] sm:text-xs font-bold shrink-0 whitespace-nowrap">(${pMeta.si})</span>
+                            </div>
+                            ${pMeta.descSi ? `<p class="text-[11px] text-slate-800 bg-white/80 p-2 rounded-lg border border-slate-200">${pMeta.descSi} <br><span class="italic text-slate-600">${pMeta.descEn}</span></p>` : ''}
+                            ${firstDef ? `<p class="text-xs text-slate-900"><strong>EN:</strong> ${firstDef}</p>` : ''}
+                            ${defSi ? `<p class="text-xs text-emerald-800"><strong>${target.toUpperCase()}:</strong> ${defSi}</p>` : ''}
+                            ${firstEx ? `<p class="text-[11px] italic text-slate-600"><strong>Example:</strong> "${firstEx}"</p>` : ''}
+                        </div>`);
                     }
                     dictContent.innerHTML = blocks.join('');
                 }
             } catch (e) {
                 if (posBadge) { posBadge.innerText = 'info'; posBadge.classList.remove('hidden'); }
-                if (posTitle) posTitle.innerHTML = `<span>${word} —</span> <span class="pos-sym-badge">info</span>`;
+                if (posTitle) posTitle.innerHTML = `<span>${word} —</span> <span class="pos-sym-badge" style="background-color:#1d4ed8;">info</span>`;
                 if (posDesc) posDesc.innerHTML = `<p class="text-slate-700">මෙම වචනයේ සම්පූර්ණ ව්‍යාකරණ දත්ත ලබා ගැනීමට නොහැකි විය.</p>`;
                 if (dictContent) dictContent.innerHTML = `<div class="p-3 rounded-xl bg-amber-50 border-2 border-amber-300 space-y-1.5"><p class="font-bold text-slate-900">${word} → ${wordTranslation}</p><p class="text-xs text-slate-700">මෙම වචනයට අදාළ සවිස්තරාත්මක ශබ්දකෝෂ දත්ත ලබා ගැනීමට නොහැකි විය.</p></div>`;
             }
@@ -2678,7 +2779,12 @@
             if (icon) icon.className = isReadingFullTrans ? 'fas fa-stop text-[11px]' : 'fas fa-volume-up text-[11px]';
         }
         function closeTransPanel() { document.getElementById('transPanel').classList.add('hidden'); }
-        function closeFullTransPanel() { document.getElementById('fullTransPanel').classList.add('hidden'); SpeechEngine.stop(); }
+        function closeFullTransPanel() {
+            isAutoPageRead = false;
+            document.getElementById('fullTransPanel').classList.add('hidden');
+            SpeechEngine.stop();
+            renderTransPaginationBar();
+        }
 
         function speakCurrentWord() {
             if (!currentClickedWord) return;
@@ -2750,7 +2856,7 @@
             applyTransFontSize();
         }
 
-        async function translateFullParagraph() {
+        async function translateFullParagraph(skipScroll = false) {
             document.getElementById('transPanel').classList.add('hidden');
             const panel = document.getElementById('fullTransPanel');
             panel.classList.remove('hidden');
@@ -2769,11 +2875,27 @@
             const tBody = translatedParas.join('\n\n');
             currentFullTranslation = tBody;
             renderFullTranslationWithSpans(tBody, tTitle);
-            autoScrollToElement(panel);
+            if (!skipScroll) autoScrollToElement(panel);
         }
 
-        function speakFullTranslation() {
-            if (isReadingFullTrans) { SpeechEngine.stop(); return; }
+        function toggleAutoPageRead() {
+            isAutoPageRead = !isAutoPageRead;
+            if (!isAutoPageRead) {
+                SpeechEngine.stop();
+                showToast('Auto කියවීම නතර කරන ලදී.');
+            } else {
+                showToast('Auto සක්‍රියයි! දැන් ලවුඩ්ස්පීකර් බොත්තම ඔබන්න.');
+            }
+            renderTransPaginationBar();
+        }
+
+        function speakFullTranslation(forceStart = false) {
+            if (!forceStart && isReadingFullTrans) {
+                isAutoPageRead = false;
+                SpeechEngine.stop();
+                renderTransPaginationBar();
+                return;
+            }
             if (isMuted) { showToast('ශබ්දය Mute කර ඇත.', true); return; }
             const sEls = Array.from(document.querySelectorAll('#fullTransText .trans-sentence-container'));
             if (!sEls.length) return;
@@ -2781,7 +2903,26 @@
             const target = document.getElementById('langSelect')?.value || currentLang;
             const items = sEls.map((el, i, arr) => ({ text: (el.dataset.sentence || '').trim(), lang: SpeechEngine.detectLang(el.dataset.sentence || '', target), rate, wordEls: Array.from(el.querySelectorAll('.trans-word-span')), pauseAfter: i < arr.length - 1 ? 350 : 0 })).filter(x => x.text);
             SpeechEngine.unlock();
-            SpeechEngine.speakSequence(items, { isFullTransRead: true, blinkBtnId: 'fullTransSpeakBtn', scrollContainerId: 'fullTransBodyBox' });
+            SpeechEngine.speakSequence(items, {
+                isFullTransRead: true,
+                blinkBtnId: 'fullTransSpeakBtn',
+                scrollContainerId: 'fullTransBodyBox',
+                onComplete: async () => {
+                    if (isAutoPageRead && currentPageIndex < currentPages.length - 1) {
+                        currentPageIndex++;
+                        renderPageContent(currentPages[currentPageIndex]);
+                        updatePaginationUI();
+                        await translateFullParagraph(true);
+                        if (isAutoPageRead) {
+                            speakFullTranslation(true);
+                        }
+                    } else if (isAutoPageRead && currentPageIndex >= currentPages.length - 1) {
+                        isAutoPageRead = false;
+                        renderTransPaginationBar();
+                        showToast('පොතේ සියලුම පිටු කියවා අවසන්!');
+                    }
+                }
+            });
         }
 
         async function jumpToPage(val, syncTranslationPanel = false) {
@@ -2811,12 +2952,12 @@
             bar.innerHTML = '';
 
             const navGroup = document.createElement('div');
-            navGroup.className = 'page-nav-segmented flex-1 min-w-0 inline-flex items-center rounded-lg overflow-hidden border border-slate-500 bg-slate-700 shadow-sm';
+            navGroup.className = 'page-nav-segmented shrink-0 w-[176px] sm:w-[216px] inline-flex items-center rounded-lg overflow-hidden border border-slate-500 bg-slate-800 shadow-sm';
 
             const prevBtn = document.createElement('button');
             prevBtn.type = 'button';
             prevBtn.disabled = currentPageIndex <= 0;
-            prevBtn.className = 'flex-1 min-w-0 h-full px-1.5 bg-slate-700 hover:bg-slate-600 text-white disabled:opacity-40 font-semibold transition text-[10px] sm:text-[11px] flex items-center justify-center gap-0.5 whitespace-nowrap';
+            prevBtn.className = 'flex-1 min-w-0 h-full px-1.5 bg-slate-800 hover:bg-slate-700 text-white disabled:opacity-40 font-semibold transition text-[10px] sm:text-[11px] flex items-center justify-center gap-0.5 whitespace-nowrap';
             prevBtn.innerHTML = '<i class="fas fa-angle-double-left text-[9px]"></i><span>Prev</span>';
             prevBtn.onclick = async () => { if (currentPageIndex > 0) { await jumpToPage(currentPageIndex, true); } };
             navGroup.appendChild(prevBtn);
@@ -2826,7 +2967,7 @@
             navGroup.appendChild(sep1);
 
             const pageBadge = document.createElement('div');
-            pageBadge.className = 'h-full px-2 bg-slate-800 text-sky-300 font-bold flex items-center justify-center whitespace-nowrap text-[10px] sm:text-[11px] shrink-0';
+            pageBadge.className = 'h-full px-2 bg-slate-900 text-sky-300 font-bold flex items-center justify-center whitespace-nowrap text-[10px] sm:text-[11px] shrink-0';
             pageBadge.innerText = `${cur} / ${total}`;
             navGroup.appendChild(pageBadge);
 
@@ -2837,7 +2978,7 @@
             const nextBtn = document.createElement('button');
             nextBtn.type = 'button';
             nextBtn.disabled = currentPageIndex >= total - 1;
-            nextBtn.className = 'flex-1 min-w-0 h-full px-1.5 bg-slate-700 hover:bg-slate-600 text-white disabled:opacity-40 font-semibold transition text-[10px] sm:text-[11px] flex items-center justify-center gap-0.5 whitespace-nowrap';
+            nextBtn.className = 'flex-1 min-w-0 h-full px-1.5 bg-slate-800 hover:bg-slate-700 text-white disabled:opacity-40 font-semibold transition text-[10px] sm:text-[11px] flex items-center justify-center gap-0.5 whitespace-nowrap';
             nextBtn.innerHTML = '<span>Next</span><i class="fas fa-angle-double-right text-[9px]"></i>';
             nextBtn.onclick = async () => { if (currentPageIndex < total - 1) { await jumpToPage(currentPageIndex + 2, true); } };
             navGroup.appendChild(nextBtn);
@@ -2849,615 +2990,546 @@
             dividerWrap.innerHTML = '<span class="divider-3d"></span>';
             bar.appendChild(dividerWrap);
 
+            const rightWrap = document.createElement('div');
+            rightWrap.className = 'flex items-center gap-1.5 shrink-0 ml-auto';
+
             const jumpBox = document.createElement('div');
             jumpBox.className = 'flex items-center gap-1 h-6 px-1.5 rounded-lg bg-slate-700/80 border border-slate-600 text-sky-300 font-bold shrink-0 shadow-sm text-[10px] whitespace-nowrap';
             jumpBox.innerHTML = `
-                <span class="text-slate-200 pr-0.5">Page :</span>
                 <input type="number" id="transPageJumpInput" min="1" max="${total}" value="${cur}"
                     onkeydown="if(event.key==='Enter'){jumpToPage(this.value, true);}"
-                    class="w-9 text-center bg-slate-200 border border-slate-300 rounded px-0.5 py-0 text-slate-900 font-bold focus:outline-none focus:ring-1 focus:ring-slate-400 text-[10px]">
+                    class="w-9 text-center bg-slate-200 border border-slate-300 rounded px-0.5 py-0 text-slate-900 font-bold focus:outline-none focus:ring-1 focus:ring-slate-400 text-[10px]" title="පිටු අංකය">
                 <button type="button" onclick="jumpToPage(document.getElementById('transPageJumpInput').value, true)" class="w-6 h-4 rounded bg-sky-600 hover:bg-sky-500 text-white flex items-center justify-center transition shadow-sm shrink-0" title="Go to Page & Save">
                     <i class="fas fa-arrow-right text-[9px]"></i>
                 </button>
             `;
-            bar.appendChild(jumpBox);
+            rightWrap.appendChild(jumpBox);
+
+            const autoBtn = document.createElement('button');
+            autoBtn.type = 'button';
+            autoBtn.id = 'autoPageReadBtn';
+            autoBtn.onclick = toggleAutoPageRead;
+            autoBtn.className = isAutoPageRead
+                ? 'h-6 px-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 border border-emerald-300 text-white text-[10px] font-bold flex items-center gap-1 transition shadow-sm whitespace-nowrap shrink-0'
+                : 'h-6 px-2.5 rounded-lg bg-slate-700 hover:bg-slate-600 border border-slate-500 text-slate-200 text-[10px] font-bold flex items-center gap-1 transition shadow-sm whitespace-nowrap shrink-0';
+            autoBtn.title = 'පිටුවෙන් පිටුව ඉබේම කියවන්න (Auto Page-by-Page)';
+            autoBtn.innerHTML = `<i class="fas fa-sync-alt text-[9px] ${isAutoPageRead ? 'fa-spin' : ''}"></i><span>Auto</span>`;
+            rightWrap.appendChild(autoBtn);
+
+            bar.appendChild(rightWrap);
         }
 
-        function readFullParagraph() {
-            if (isReadingFull) { SpeechEngine.stop(); return; }
-            if (isMuted) { showToast('ශබ්දය Mute කර ඇත.', true); return; }
-            const sentenceEls = Array.from(document.querySelectorAll('#contentArea .sentence-container'));
-            const items = sentenceEls.map((el, i, arr) => ({ text: (el.dataset.sentence || '').trim(), lang: selectedBook.lang || 'en', rate: parseFloat(document.getElementById('rateInput').value) || 0.9, wordEls: Array.from(el.querySelectorAll('.word-span')), pauseAfter: i < arr.length - 1 ? 400 : 0 })).filter(x => x.text);
-            SpeechEngine.unlock();
-            SpeechEngine.speakSequence(items, { isFullRead: true, scrollContainerId: 'contentArea' });
+        function updatePaginationUI() {
+            const total = Math.max(1, currentPages.length);
+            const badgeText = document.getElementById('pageBadgeText');
+            if (badgeText) badgeText.innerText = `${currentPageIndex + 1} / ${total}`;
+            const topJump = document.getElementById('pageJumpInput');
+            if (topJump) { topJump.value = currentPageIndex + 1; topJump.max = total; }
+            const prevBtn = document.getElementById('prevPageBtn');
+            const nextBtn = document.getElementById('nextPageBtn');
+            if (prevBtn) prevBtn.disabled = currentPageIndex <= 0;
+            if (nextBtn) nextBtn.disabled = currentPageIndex >= total - 1;
+            renderTransPaginationBar();
         }
-        function stopAudio() { SpeechEngine.stop(); clearSelectionHighlights(); }
-        function togglePlayPauseAudio() { if (SpeechEngine.speakingNow) SpeechEngine.pause(); else readFullParagraph(); }
-        function resetRate() { document.getElementById('rateInput').value = '0.9'; document.getElementById('rateValue').innerText = '0.9x'; }
-        function resetDelay() { document.getElementById('delayInput').value = '0'; document.getElementById('delayValue').innerText = '0.00s'; }
+        function prevPage() { if (currentPageIndex > 0) jumpToPage(currentPageIndex, false); }
+        function nextPage() { if (currentPageIndex < currentPages.length - 1) jumpToPage(currentPageIndex + 2, false); }
+
+        function applyFontSize() {
+            const area = document.getElementById('contentArea');
+            if (area) area.style.fontSize = `${currentFontSize}px`;
+            const lbl = document.getElementById('fontSizeLabel');
+            if (lbl) lbl.innerText = `${currentFontSize}px`;
+        }
+        function changeFontSize(delta) { currentFontSize = Math.min(34, Math.max(12, currentFontSize + delta)); localStorage.setItem('etw_font_size', currentFontSize); applyFontSize(); }
+        function resetFontSize() { currentFontSize = 16; localStorage.setItem('etw_font_size', '16'); applyFontSize(); showToast('අකුරු ප්‍රමාණය 16px ලෙස reset කරන ලදී.'); }
+        function applyTransFontSize() {
+            const box = document.getElementById('fullTransBodyBox');
+            if (box) box.style.fontSize = `${currentTransFontSize}px`;
+            const lbl = document.getElementById('transFontSizeLabel');
+            if (lbl) lbl.innerText = `${currentTransFontSize}px`;
+        }
+        function changeTransFontSize(delta) { currentTransFontSize = Math.min(34, Math.max(12, currentTransFontSize + delta)); localStorage.setItem('etw_trans_font_size', currentTransFontSize); applyTransFontSize(); }
+        function resetTransFontSize() { currentTransFontSize = 16; localStorage.setItem('etw_trans_font_size', '16'); applyTransFontSize(); showToast('පරිවර්තන අකුරු ප්‍රමාණය 16px ලෙස reset කරන ලදී.'); }
+
+        function isLightHex(hex) {
+            if (!hex || hex[0] !== '#' || hex.length < 7) return true;
+            const r = parseInt(hex.slice(1, 3), 16), g = parseInt(hex.slice(3, 5), 16), b = parseInt(hex.slice(5, 7), 16);
+            return ((r * 299) + (g * 587) + (b * 114)) / 1000 > 135;
+        }
+        function updateSavedBgSwatch() {
+            const saved = localStorage.getItem('etw_custom_reader_bg');
+            const btn = document.getElementById('savedBgBtn');
+            if (btn) { if (saved) { btn.style.backgroundColor = saved; btn.classList.remove('hidden'); } else { btn.classList.add('hidden'); } }
+        }
+        function applyReaderBg() {
+            const area = document.getElementById('contentArea');
+            if (!area) return;
+            const bg = localStorage.getItem('etw_reader_bg') || '#ffffff';
+            area.style.backgroundColor = bg;
+            area.style.color = isLightHex(bg) ? '#1e293b' : '#f1f5f0';
+            updateSavedBgSwatch();
+        }
+        function setReaderBg(hex) {
+            localStorage.setItem('etw_reader_bg', hex);
+            if (hex !== '#ffffff' && hex !== '#fef9c3') localStorage.setItem('etw_custom_reader_bg', hex);
+            applyReaderBg();
+        }
+        function applySavedReaderBg() { const s = localStorage.getItem('etw_custom_reader_bg'); if (s) setReaderBg(s); }
+        function resetReaderBg() { localStorage.setItem('etw_reader_bg', '#ffffff'); applyReaderBg(); showToast('සුදු පැහැයට reset කරන ලදී.'); }
+
+        function updateSavedTransBgSwatch() {
+            const saved = localStorage.getItem('etw_custom_trans_bg');
+            const btn = document.getElementById('savedTransBgBtn');
+            if (btn) { if (saved) { btn.style.backgroundColor = saved; btn.classList.remove('hidden'); } else { btn.classList.add('hidden'); } }
+        }
+        function applyTransBg() {
+            const box = document.getElementById('fullTransBodyBox');
+            if (!box) return;
+            const bg = localStorage.getItem('etw_trans_bg') || '#3f5445';
+            box.style.backgroundColor = bg;
+            box.style.color = isLightHex(bg) ? '#1e293b' : '#ffffff';
+            updateSavedTransBgSwatch();
+        }
+        function setTransBg(hex) {
+            localStorage.setItem('etw_trans_bg', hex);
+            if (hex !== '#3f5445' && hex !== '#fef9c3') localStorage.setItem('etw_custom_trans_bg', hex);
+            applyTransBg();
+        }
+        function applySavedTransBg() { const s = localStorage.getItem('etw_custom_trans_bg'); if (s) setTransBg(s); }
+        function resetTransBg() { localStorage.setItem('etw_trans_bg', '#3f5445'); applyTransBg(); showToast('Default මැරුණු කොළ වර්ණයට reset කරන ලදී.'); }
+
+        function setReaderHeight(val) {
+            const area = document.getElementById('contentArea');
+            if (!area) return;
+            if (val === 'auto') { area.style.height = 'auto'; area.style.overflowY = 'visible'; }
+            else { area.style.height = val; area.style.overflowY = 'auto'; }
+            ['S', 'M', 'L', 'Auto'].forEach(k => {
+                const btn = document.getElementById(`heightBtn${k}`);
+                if (!btn) return;
+                const active = (k === 'S' && val === '220px') || (k === 'M' && val === '360px') || (k === 'L' && val === '520px') || (k === 'Auto' && val === 'auto');
+                btn.className = active
+                    ? 'flex-1 h-5 rounded bg-slate-500 border border-slate-400 text-[10px] font-bold text-white transition'
+                    : (k === 'Auto'
+                        ? 'w-7 h-5 ml-1 pl-2 border-l border-slate-500/80 text-[10px] font-bold text-slate-200 hover:text-white flex items-center justify-center transition shrink-0'
+                        : 'flex-1 h-5 rounded hover:bg-slate-600 text-[10px] font-bold text-slate-200 transition');
+            });
+            localStorage.setItem('etw_reader_height', val);
+        }
+
+        function updateScrollLockUI() {
+            const btn = document.getElementById('scrollLockBtn');
+            const icon = document.getElementById('scrollLockIcon');
+            const label = document.getElementById('scrollLockLabel');
+            if (!btn) return;
+            if (isScrollLocked) {
+                btn.className = 'w-full h-7 px-2 rounded-lg bg-amber-600 hover:bg-amber-500 border border-amber-400 text-white transition font-bold flex items-center justify-center gap-1.5 shadow-sm text-[10px]';
+                if (icon) icon.className = 'fas fa-lock text-[10px]';
+                if (label) label.innerText = 'Lock';
+            } else {
+                btn.className = 'w-full h-7 px-2 rounded-lg bg-slate-700 hover:bg-slate-600 border border-slate-500 text-emerald-300 transition font-bold flex items-center justify-center gap-1.5 shadow-sm text-[10px]';
+                if (icon) icon.className = 'fas fa-lock-open text-[10px]';
+                if (label) label.innerText = 'Unlock';
+            }
+        }
+        function toggleScrollLock() {
+            isScrollLocked = !isScrollLocked;
+            localStorage.setItem('etw_scroll_lock', isScrollLocked ? 'true' : 'false');
+            updateScrollLockUI();
+            showToast(isScrollLocked ? 'විවෘත කළ කොටු Lock කරන ලදී.' : 'Unlock කරන ලදී.');
+        }
 
         function toggleMute() {
             isMuted = !isMuted;
             const btn = document.getElementById('muteBtn');
             const icon = document.getElementById('muteIcon');
             const label = document.getElementById('muteLabel');
-            if (label) label.innerText = isMuted ? 'Off' : 'On';
-            if (icon) icon.className = isMuted ? 'fas fa-volume-mute' : 'fas fa-volume-up';
-            if (btn) {
-                btn.classList.toggle('bg-red-600', isMuted);
-                btn.classList.toggle('hover:bg-red-500', isMuted);
-                btn.classList.toggle('border-red-400', isMuted);
-                btn.classList.toggle('bg-blue-600', !isMuted);
-                btn.classList.toggle('hover:bg-blue-500', !isMuted);
-                btn.classList.toggle('border-blue-400', !isMuted);
+            if (isMuted) {
+                SpeechEngine.stop();
+                btn.className = 'uniform-action-btn rounded-lg bg-rose-600 hover:bg-rose-500 border-rose-400 text-white font-semibold transition shadow-sm';
+                icon.className = 'fas fa-volume-mute';
+                label.innerText = 'Mute';
+                showToast('ශබ්දය නිහඬ කරන ලදී (Mute).');
+            } else {
+                btn.className = 'uniform-action-btn rounded-lg bg-blue-600 hover:bg-blue-500 border-blue-400 text-white font-semibold transition shadow-sm';
+                icon.className = 'fas fa-volume-up';
+                label.innerText = 'On';
+                showToast('ශබ්දය සක්‍රිය කරන ලදී.');
             }
-            if (isMuted) stopAudio();
-            showToast(isMuted ? 'ශබ්දය Mute කරන ලදී' : 'ශබ්දය සක්‍රිය කරන ලදී');
         }
 
-        function testAudio(lang) { SpeechEngine.test(lang); }
-        function toggleScrollLock() { isScrollLocked = !isScrollLocked; localStorage.setItem('etw_scroll_lock', String(isScrollLocked)); applyScrollLockUI(); }
-        function applyScrollLockUI() {
-            const icon = document.getElementById('scrollLockIcon');
-            const label = document.getElementById('scrollLockLabel');
-            if (icon) icon.className = isScrollLocked ? 'fas fa-lock text-[10px]' : 'fas fa-lock-open text-[10px]';
-            if (label) label.innerText = isScrollLocked ? 'Locked' : 'Unlock';
+        function togglePlayPauseAudio() {
+            if (SpeechEngine.speakingNow) { SpeechEngine.pause(); return; }
+            readFullParagraph();
+        }
+        function stopAudio() { SpeechEngine.stop(); }
+        function resetRate() { document.getElementById('rateInput').value = 0.9; document.getElementById('rateValue').innerText = '0.9x'; showToast('වේගය 0.9x ලෙස reset කරන ලදී.'); }
+        function resetDelay() { document.getElementById('delayInput').value = 0; document.getElementById('delayValue').innerText = '0.00s'; showToast('Delay 0.00s ලෙස reset කරන ලදී.'); }
+
+        function readFullParagraph() {
+            if (isReadingFull) { stopAudio(); return; }
+            if (isMuted) { showToast('ශබ්දය Mute කර ඇත.', true); return; }
+            const sEls = Array.from(document.querySelectorAll('#contentArea .sentence-container'));
+            if (!sEls.length) return;
+            const rate = parseFloat(document.getElementById('rateInput').value) || 0.9;
+            const items = sEls.map((el, i, arr) => ({ text: (el.dataset.sentence || '').trim(), lang: SpeechEngine.detectLang(el.dataset.sentence || '', selectedBook?.lang || 'en'), rate, wordEls: Array.from(el.querySelectorAll('.word-span')), pauseAfter: i < arr.length - 1 ? 350 : 0 })).filter(x => x.text);
+            SpeechEngine.unlock();
+            SpeechEngine.speakSequence(items, { isFullRead: true, scrollContainerId: 'contentArea' });
         }
 
-        function updatePaginationUI() {
-            const total = Math.max(1, currentPages.length);
-            const cur = currentPageIndex + 1;
-            const jumpInp = document.getElementById('pageJumpInput');
-            const badgeText = document.getElementById('pageBadgeText');
-            const prevBtn = document.getElementById('prevPageBtn');
-            const nextBtn = document.getElementById('nextPageBtn');
-            if (jumpInp) { jumpInp.value = cur; jumpInp.max = total; }
-            if (badgeText) badgeText.innerText = `${cur} / ${total}`;
-            if (prevBtn) prevBtn.disabled = currentPageIndex <= 0;
-            if (nextBtn) nextBtn.disabled = currentPageIndex >= total - 1;
-            renderTransPaginationBar();
-        }
-        function prevPage() { if (currentPageIndex > 0) { jumpToPage(currentPageIndex, false); } }
-        function nextPage() { if (currentPageIndex < currentPages.length - 1) { jumpToPage(currentPageIndex + 2, false); } }
-
-        function applyFontSize() {
-            document.getElementById('contentArea').style.fontSize = currentFontSize + 'px';
-            document.getElementById('fontSizeLabel').innerText = currentFontSize + 'px';
-            const plusBtn = document.getElementById('fontBtnPlus');
-            const minusBtn = document.getElementById('fontBtnMinus');
-            if (plusBtn) plusBtn.className = currentFontSize > 16 ? 'flex-1 h-5 rounded bg-slate-500 border border-slate-400 text-white font-bold text-[11px] flex items-center justify-center transition' : 'flex-1 h-5 rounded hover:bg-slate-600 text-slate-200 font-bold text-[11px] flex items-center justify-center transition';
-            if (minusBtn) minusBtn.className = currentFontSize < 16 ? 'flex-1 h-5 rounded bg-slate-500 border border-slate-400 text-white font-bold text-[10px] flex items-center justify-center transition' : 'flex-1 h-5 rounded hover:bg-slate-600 text-slate-200 font-bold text-[10px] flex items-center justify-center transition';
-        }
-        function changeFontSize(d) { currentFontSize = Math.min(36, Math.max(12, currentFontSize + d)); localStorage.setItem('etw_font_size', String(currentFontSize)); applyFontSize(); }
-        function resetFontSize() { currentFontSize = 16; localStorage.setItem('etw_font_size', '16'); applyFontSize(); }
-
-        function applyTransFontSize() {
-            const box = document.getElementById('fullTransBodyBox');
-            const lbl = document.getElementById('transFontSizeLabel');
-            if (box) box.style.fontSize = currentTransFontSize + 'px';
-            if (lbl) lbl.innerText = currentTransFontSize + 'px';
-        }
-        function changeTransFontSize(d) { currentTransFontSize = Math.min(36, Math.max(12, currentTransFontSize + d)); localStorage.setItem('etw_trans_font_size', String(currentTransFontSize)); applyTransFontSize(); }
-        function resetTransFontSize() { currentTransFontSize = 16; localStorage.setItem('etw_trans_font_size', '16'); applyTransFontSize(); }
-
-        function isLightColor(hex) {
-            const clean = (hex || '').replace('#', '');
-            if (clean.length !== 6) return false;
-            const r = parseInt(clean.slice(0, 2), 16);
-            const g = parseInt(clean.slice(2, 4), 16);
-            const b = parseInt(clean.slice(4, 6), 16);
-            return (r * 0.299 + g * 0.587 + b * 0.114) > 150;
-        }
-
-        function applyTransBg() {
-            const box = document.getElementById('fullTransBodyBox');
+        function toggleQuickWordInfo() {
+            const box = document.getElementById('wordQuickInfoBox');
             if (!box) return;
-            const saved = localStorage.getItem('etw_trans_bg');
-            const color = saved || '#0f766e';
-            box.style.backgroundColor = color;
-            box.style.color = isLightColor(color) ? '#1c1917' : '#f1f5f0';
+            box.classList.toggle('hidden');
+            if (!box.classList.contains('hidden')) autoScrollToElement(box);
         }
-        function setTransBg(c) {
-            localStorage.setItem('etw_trans_bg', c);
-            localStorage.setItem('etw_saved_trans_bg', c);
-            updateSavedTransBgButton();
-            applyTransBg();
+        function togglePosTooltip() {
+            const box = document.getElementById('posTooltip');
+            if (!box) return;
+            box.classList.toggle('hidden');
+            if (!box.classList.contains('hidden')) autoScrollToElement(box);
         }
-        function resetTransBg() { localStorage.removeItem('etw_trans_bg'); applyTransBg(); }
-        function updateSavedTransBgButton() {
-            const btn = document.getElementById('savedTransBgBtn');
-            const s = localStorage.getItem('etw_saved_trans_bg');
-            if (btn && s) { btn.style.backgroundColor = s; btn.classList.remove('hidden'); }
+        function toggleGrammarSection() {
+            const box = document.getElementById('wordDictSection');
+            if (!box) return;
+            box.classList.toggle('hidden');
+            if (!box.classList.contains('hidden')) autoScrollToElement(box);
         }
-        function applySavedTransBg() { const s = localStorage.getItem('etw_saved_trans_bg'); if (s) setTransBg(s); }
 
-        function applyReaderBg() {
-            const area = document.getElementById('contentArea');
-            const isDark = document.documentElement.classList.contains('dark');
-            const saved = localStorage.getItem('etw_reader_bg');
-            if (saved) area.style.backgroundColor = saved;
-            else area.style.backgroundColor = isDark ? '#334155' : '#ffffff';
+        function autoExpandTextarea(el) { if (!el) return; el.style.height = 'auto'; el.style.height = Math.max(240, el.scrollHeight) + 'px'; }
+        function syncCurrentEditorPage() { editorPages[editorPageIndex] = document.getElementById('inlineEditTextarea').value; }
+        function updateEditorPageUI() {
+            document.getElementById('editorPageLabel').innerText = `${editorPageIndex + 1} / ${editorPages.length}`;
+            document.getElementById('editorPrevPageBtn').disabled = editorPageIndex <= 0;
+            document.getElementById('editorNextPageBtn').disabled = editorPageIndex >= editorPages.length - 1;
+            const ta = document.getElementById('inlineEditTextarea');
+            ta.value = editorPages[editorPageIndex] || '';
+            autoExpandTextarea(ta);
         }
-        function setReaderBg(c) { localStorage.setItem('etw_reader_bg', c); localStorage.setItem('etw_saved_reader_bg', c); updateSavedBgButton(); applyReaderBg(); }
-        function resetReaderBg() { localStorage.removeItem('etw_reader_bg'); applyReaderBg(); }
-        function updateSavedBgButton() { const btn = document.getElementById('savedBgBtn'); const s = localStorage.getItem('etw_saved_reader_bg'); if (btn && s) { btn.style.backgroundColor = s; btn.classList.remove('hidden'); } }
-        function applySavedReaderBg() { const s = localStorage.getItem('etw_saved_reader_bg'); if (s) setReaderBg(s); }
-
-        function applyReaderHeight() {
-            const h = localStorage.getItem('etw_reader_height') || '360px';
-            document.getElementById('contentArea').style.height = h;
-            const map = { '220px': 'heightBtnS', '360px': 'heightBtnM', '520px': 'heightBtnL', 'auto': 'heightBtnAuto' };
-            Object.entries(map).forEach(([val, id]) => {
-                const el = document.getElementById(id);
-                if (!el) return;
-                if (val === 'auto') {
-                    el.className = (h === val)
-                        ? 'w-7 h-5 ml-1 pl-2 border-l border-slate-500/80 text-[10px] font-bold text-white bg-slate-500 border border-slate-400 rounded flex items-center justify-center transition shrink-0'
-                        : 'w-7 h-5 ml-1 pl-2 border-l border-slate-500/80 text-[10px] font-bold text-slate-200 hover:text-white flex items-center justify-center transition shrink-0';
-                } else {
-                    el.className = (h === val)
-                        ? 'flex-1 h-5 rounded bg-slate-500 border border-slate-400 text-[10px] font-bold text-white transition'
-                        : 'flex-1 h-5 rounded hover:bg-slate-600 text-[10px] font-bold text-slate-200 transition';
-                }
-            });
+        function editorPrevPage() { if (editorPageIndex > 0) { syncCurrentEditorPage(); editorPageIndex--; updateEditorPageUI(); } }
+        function editorNextPage() { if (editorPageIndex < editorPages.length - 1) { syncCurrentEditorPage(); editorPageIndex++; updateEditorPageUI(); } }
+        function editorAddPage() { syncCurrentEditorPage(); editorPages.push(''); editorPageIndex = editorPages.length - 1; updateEditorPageUI(); showToast('නව පිටුවක් එක් කරන ලදී.'); }
+        async function editorDeletePage() {
+            if (editorPages.length <= 1) { showToast('අවම වශයෙන් එක් පිටුවක්වත් තිබිය යුතුය.', true); return; }
+            const ok = await showSmartDialog({ title: 'පිටුව මකන්නද?', message: `පිටුව ${editorPageIndex + 1} මකා දැමීමට අවශ්‍යද?`, mode: 'confirm', iconClass: 'fas fa-trash text-rose-500', okText: 'මකන්න', okClass: 'bg-rose-600 hover:bg-rose-700' });
+            if (!ok) return;
+            editorPages.splice(editorPageIndex, 1);
+            editorPageIndex = Math.max(0, editorPageIndex - 1);
+            updateEditorPageUI();
         }
-        function setReaderHeight(h) { localStorage.setItem('etw_reader_height', h); applyReaderHeight(); }
+        function enterFocusEditorMode(isNew) {
+            isCreatingNewPage = isNew;
+            document.body.classList.add('focus-mode');
+            document.body.classList.remove('show-canvas-bars');
+            document.getElementById('inlineEditArea').classList.remove('hidden');
+            document.getElementById('newPageTitleGroup').classList.toggle('hidden', !isNew);
+            document.getElementById('editorModeTitle').innerHTML = isNew
+                ? '<i class="fas fa-plus-circle"></i> නව පොතක් / පිටුවක් ලියන්න (New Book Editor)'
+                : '<i class="fas fa-pen-to-square"></i> පිටුවෙන් පිටුව සංස්කරණය කරන්න (Multi-Page Editor)';
+            updateEditorPageUI();
+        }
+        function openNewPageEditor() {
+            document.getElementById('newPageTitleInput').value = '';
+            document.getElementById('newPageDrivePathInput').value = '';
+            editorPages = [''];
+            editorPageIndex = 0;
+            enterFocusEditorMode(true);
+        }
+        function toggleInlineEdit() {
+            if (selectedBook?.locked) { showToast('Example Books හි මුල් පොත් සංස්කරණය කළ නොහැක.', true); return; }
+            const area = document.getElementById('inlineEditArea');
+            if (!area.classList.contains('hidden') && !isCreatingNewPage) { cancelInlineEdit(); return; }
+            editorPages = [...currentPages];
+            editorPageIndex = currentPageIndex;
+            enterFocusEditorMode(false);
+        }
+        function cancelInlineEdit() {
+            document.body.classList.remove('focus-mode', 'show-canvas-bars', 'editor-fullscreen');
+            document.getElementById('inlineEditArea').classList.add('hidden');
+            const fIcon = document.getElementById('fullscreenEditorIcon');
+            const fLbl = document.getElementById('fullscreenEditorLabel');
+            if (fIcon) fIcon.className = 'fas fa-expand text-[10px]';
+            if (fLbl) fLbl.innerText = 'Full Screen';
+        }
+        function toggleCanvasBarsInFocus() { document.body.classList.toggle('show-canvas-bars'); }
+        function toggleEditorFullscreen() {
+            const active = document.body.classList.toggle('editor-fullscreen');
+            const fIcon = document.getElementById('fullscreenEditorIcon');
+            const fLbl = document.getElementById('fullscreenEditorLabel');
+            if (fIcon) fIcon.className = active ? 'fas fa-compress text-[10px]' : 'fas fa-expand text-[10px]';
+            if (fLbl) fLbl.innerText = active ? 'Exit' : 'Full Screen';
+        }
+        function exportEditorAsTxt() {
+            syncCurrentEditorPage();
+            const title = (isCreatingNewPage ? document.getElementById('newPageTitleInput').value.trim() : selectedBook?.title) || 'SmartBook';
+            const content = editorPages.join('\n\n---PAGE_BREAK---\n\n');
+            const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = `${title.replace(/[^a-zA-Z0-9\u0D80-\u0DFF _-]/g, '')}.txt`;
+            a.click();
+            showToast('.txt ගොනුව Download කරන ලදී!');
+        }
+        function saveInlineEdit() {
+            syncCurrentEditorPage();
+            const combined = editorPages.map(p => (p || '').trim()).filter(Boolean).join('\n\n---PAGE_BREAK---\n\n');
+            if (!combined) { showToast('කරුණාකර අන්තර්ගතය ලියන්න.', true); return; }
+            if (isCreatingNewPage) {
+                const title = document.getElementById('newPageTitleInput').value.trim() || 'New Story ' + (books.length + 1);
+                const newBook = { id: Date.now(), title, lang: activeTab !== 'all' && activeTab !== 'fav' ? activeTab : 'en', folderId: 'others', content: combined, isFavorite: false };
+                books.push(newBook);
+                saveBooks();
+                cancelInlineEdit();
+                selectBook(newBook.id);
+                showToast('නව පොත සුරකින ලදී!');
+            } else {
+                selectedBook.content = combined;
+                saveBooks();
+                cancelInlineEdit();
+                renderContent(selectedBook.content);
+                showToast('වෙනස්කම් සුරකින ලදී!');
+            }
+        }
 
-        /* ---- Admin Modal Field Lock & Validation State ---- */
-        let adminFieldLocks = {
-            folder: localStorage.getItem('etw_lock_folder') === 'true',
-            lang: localStorage.getItem('etw_lock_lang') === 'true',
-            source: localStorage.getItem('etw_lock_source') === 'true'
-        };
-
-        function applyAdminLockUI() {
-            const borderColors = {
-                folder: 'border-amber-200/40',
-                lang: 'border-indigo-200/40',
-                source: 'border-teal-200/40'
-            };
-            ['folder', 'lang', 'source'].forEach(key => {
+        /* ---- Add New Books Modal & Field Locks ---- */
+        let adminLocks = JSON.parse(localStorage.getItem('etw_admin_locks') || '{"lang":false,"folder":false,"source":false}');
+        function updateAdminLockUI() {
+            ['lang', 'folder', 'source'].forEach(key => {
                 const btn = document.getElementById(`lockBtn-${key}`);
-                const locked = !!adminFieldLocks[key];
-                if (btn) {
-                    btn.innerHTML = locked
-                        ? '<i class="fas fa-lock text-[9px]"></i><span>Locked</span>'
-                        : '<i class="fas fa-lock-open text-[9px]"></i><span>Unlock</span>';
-                    btn.className = locked
-                        ? `w-[86px] shrink-0 border-l ${borderColors[key]} px-2 py-2 flex items-center justify-center gap-1 text-[10px] font-bold bg-emerald-600 hover:bg-emerald-700 text-white transition`
-                        : `w-[86px] shrink-0 border-l ${borderColors[key]} px-2 py-2 flex items-center justify-center gap-1 text-[10px] font-bold bg-black/15 hover:bg-black/25 text-white/95 transition`;
-                }
+                if (!btn) return;
+                const locked = !!adminLocks[key];
+                btn.innerHTML = locked ? '<i class="fas fa-lock text-[9px] text-amber-300"></i><span>Lock</span>' : '<i class="fas fa-lock-open text-[9px]"></i><span>Unlock</span>';
+                btn.classList.toggle('bg-black/30', locked);
             });
         }
-
         function toggleAdminFieldLock(key) {
-            adminFieldLocks[key] = !adminFieldLocks[key];
-            localStorage.setItem(`etw_lock_${key}`, String(adminFieldLocks[key]));
-            applyAdminLockUI();
-            const names = { folder: 'Folder', lang: 'Language', source: 'Format' };
-            showToast(`${names[key]} ${adminFieldLocks[key] ? 'Lock කරන ලදී' : 'Unlock කරන ලදී'}.`);
+            adminLocks[key] = !adminLocks[key];
+            localStorage.setItem('etw_admin_locks', JSON.stringify(adminLocks));
+            updateAdminLockUI();
+            showToast(adminLocks[key] ? 'තේරීම Lock කරන ලදී.' : 'Unlock කරන ලදී.');
         }
 
         function showAdminError(msg) {
             const box = document.getElementById('adminValidationError');
             const txt = document.getElementById('adminValidationErrorText');
-            if (box && txt) {
-                txt.innerText = msg;
-                box.classList.remove('hidden');
-            }
-            showToast(msg, true);
+            if (box && txt) { txt.innerText = msg; box.classList.remove('hidden'); }
         }
-
-        function clearAdminError() {
-            document.getElementById('adminValidationError')?.classList.add('hidden');
-        }
-
-        function updateAdminContentStats() {
-            const val = document.getElementById('textInput')?.value || '';
-            const stats = document.getElementById('adminContentStats');
-            if (!stats) return;
-            if (!val.trim()) { stats.innerText = ''; return; }
-            const pages = val.includes('---PAGE_BREAK---')
-                ? val.split('---PAGE_BREAK---').filter(p => p.trim()).length
-                : 1;
-            stats.innerText = `${val.length.toLocaleString()} අකුරු | පිටු ${pages}`;
-        }
+        function clearAdminError() { document.getElementById('adminValidationError')?.classList.add('hidden'); }
 
         function toggleAdminModal() {
             const m = document.getElementById('adminModal');
             m.classList.toggle('hidden');
             if (!m.classList.contains('hidden')) {
                 clearAdminError();
+                updateAdminLockUI();
                 updateAdminFolderSelect();
-                applyAdminLockUI();
                 updateAdminStepLocks();
                 updateAdminContentStats();
             }
         }
 
-        function toggleSourceInput() {
-            const type = document.getElementById('sourceType').value;
-            ['pdf', 'txt', 'scan', 'drive'].forEach(t => {
-                document.getElementById(t === 'drive' ? 'urlGroup' : t + 'Group')?.classList.toggle('hidden', type !== t);
-            });
-            clearAdminError();
-        }
-
-        function autoFillTitleFromUrl(url) {
-            const inp = document.getElementById('bookTitleInput');
-            if (!url || inp.value.trim()) return;
-            try {
-                const parts = url.split('/').filter(Boolean);
-                const last = decodeURIComponent(parts[parts.length - 1] || '').replace(/\?.*$/, '');
-                if (last && last.length < 60 && last !== 'view' && last !== 'edit') inp.value = last;
-            } catch (e) {}
-        }
-
-        async function handlePdfUpload(e) {
-            const file = e.target.files?.[0];
-            if (!file) return;
-            const titleInput = document.getElementById('bookTitleInput');
-            if (!titleInput.value.trim()) {
-                titleInput.value = file.name.replace(/\.pdf$/i, '');
-            }
-            const wrap = document.getElementById('pdfProgressWrap');
-            const status = document.getElementById('pdfStatusText');
-            const percent = document.getElementById('pdfPercentText');
-            const bar = document.getElementById('pdfProgressBar');
-            const details = document.getElementById('pdfPageDetails');
-
-            wrap.classList.remove('hidden');
-            details.classList.add('hidden');
-            bar.style.width = '0%';
-            percent.innerText = '0%';
-            status.innerText = 'PDF ගොනුව කියවමින් පවතී...';
-
-            try {
-                const arrayBuffer = await file.arrayBuffer();
-                const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
-                const extractedPages = [];
-                for (let i = 1; i <= pdf.numPages; i++) {
-                    const page = await pdf.getPage(i);
-                    const content = await page.getTextContent();
-                    const text = content.items.map(item => item.str).join(' ').replace(/\s+/g, ' ').trim();
-                    if (text) extractedPages.push(text);
-                    const pct = Math.round((i / pdf.numPages) * 100);
-                    percent.innerText = pct + '%';
-                    bar.style.width = pct + '%';
-                    status.innerText = `පිටුව ${i} / ${pdf.numPages} කියවමින්...`;
-                }
-                document.getElementById('textInput').value = extractedPages.join('\n\n---PAGE_BREAK---\n\n');
-                updateAdminContentStats();
-                status.innerText = 'සම්පූර්ණයි!';
-                details.innerText = `✓ සාර්ථකව සුරැකි පිටු ගණන: ${extractedPages.length} / ${pdf.numPages}`;
-                details.classList.remove('hidden');
-                clearAdminError();
-                showToast(`PDF පිටු ${extractedPages.length} ක් සාර්ථකව කියෙව්වා!`);
-            } catch (err) {
-                console.error(err);
-                status.innerText = 'PDF කියවීමේ දෝෂයක්.';
-                showAdminError('PDF කියවීමට නොහැකි විය. ගොනුව පරීක්ෂා කරන්න.');
-            }
-        }
-
-        function handleTxtUpload(e) {
-            const file = e.target.files?.[0];
-            if (!file) return;
-            const titleInput = document.getElementById('bookTitleInput');
-            if (!titleInput.value.trim()) {
-                titleInput.value = file.name.replace(/\.(txt|md|csv)$/i, '');
-            }
-            const reader = new FileReader();
-            reader.onload = (ev) => {
-                document.getElementById('textInput').value = ev.target.result || '';
-                updateAdminContentStats();
-                clearAdminError();
-                showToast('Text ගොනුව කියවීම සම්පූර්ණයි!');
-            };
-            reader.readAsText(file, 'UTF-8');
-        }
-
-        async function handleScanImage(e) {
-            const file = e.target.files?.[0];
-            if (!file) return;
-            const titleInput = document.getElementById('bookTitleInput');
-            if (!titleInput.value.trim()) {
-                titleInput.value = file.name.replace(/\.[^.]+$/, '');
-            }
-            const previewBox = document.getElementById('scanPreviewBox');
-            const previewImg = document.getElementById('scanPreviewImg');
-            const wrap = document.getElementById('scanProgressWrap');
-            const status = document.getElementById('scanStatusText');
-            const percent = document.getElementById('scanPercentText');
-            const bar = document.getElementById('scanProgressBar');
-            previewImg.src = URL.createObjectURL(file);
-            previewBox.classList.remove('hidden');
-            wrap.classList.remove('hidden');
-            status.innerText = 'OCR Scanning...';
-            percent.innerText = '0%';
-            bar.style.width = '0%';
-            try {
-                const result = await Tesseract.recognize(file, 'eng+sin', {
-                    logger: m => {
-                        if (m.status === 'recognizing text') {
-                            const pct = Math.round((m.progress || 0) * 100);
-                            percent.innerText = pct + '%';
-                            bar.style.width = pct + '%';
-                            status.innerText = `Scanning... ${pct}%`;
-                        }
-                    }
-                });
-                const cur = document.getElementById('textInput').value.trim();
-                const ocrText = (result.data.text || '').trim();
-                document.getElementById('textInput').value = cur ? (cur + '\n\n---PAGE_BREAK---\n\n' + ocrText) : ocrText;
-                updateAdminContentStats();
-                status.innerText = 'Scan සම්පූර්ණයි!';
-                clearAdminError();
-                showToast('පිටුව Scan කිරීම සම්පූර්ණයි!');
-            } catch (err) {
-                status.innerText = 'Scan දෝෂයක්.';
-                showAdminError('ඡායාරූපය Scan කිරීමට නොහැකි විය.');
-            }
-        }
-
         function updateAdminFolderSelect() {
+            const lang = document.getElementById('bookLangInput')?.value || '';
             const sel = document.getElementById('bookFolderInput');
             const list = document.getElementById('bookFolderList');
             const lbl = document.getElementById('bookFolderLabel');
-            if (!sel) return;
+            if (!sel || !list) return;
             const prevVal = sel.value;
-            const selectedLang = document.getElementById('bookLangInput')?.value || '';
-            sel.innerHTML = '';
-            if (list) list.innerHTML = '';
+            sel.innerHTML = '<option value="">Folder එකක් තෝරන්න</option>';
+            list.innerHTML = '';
 
-            const defaultOpt = document.createElement('option');
-            defaultOpt.value = '';
-            defaultOpt.innerText = 'Folder එකක් තෝරන්න';
-            sel.appendChild(defaultOpt);
-            if (list) {
-                const db = document.createElement('button');
-                db.type = 'button';
-                db.className = 'w-full text-left px-2 py-1 rounded text-[11px] font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition';
-                db.innerText = 'Folder එකක් තෝරන්න';
-                db.onclick = () => selectAdminFolder('', 'Folder එකක් තෝරන්න');
-                list.appendChild(db);
-            }
+            const addOpt = (val, text, indent = 0) => {
+                const o = document.createElement('option');
+                o.value = val; o.innerText = text;
+                sel.appendChild(o);
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'w-full text-left px-2 py-1 rounded text-[11px] font-medium text-slate-800 dark:text-slate-100 hover:bg-amber-100 dark:hover:bg-amber-900/50 transition';
+                btn.style.paddingLeft = `${8 + indent * 14}px`;
+                btn.innerText = text;
+                btn.onclick = () => selectAdminFolder(val, text);
+                list.appendChild(btn);
+            };
 
-            if (!selectedLang) {
-                sel.value = '';
-                if (lbl) lbl.innerText = 'Folder එකක් තෝරන්න';
-                return;
-            }
+            const validFolders = folders.filter(f => f.id !== 'samples' && (f.id === 'others' || !lang || f.lang === 'all' || f.lang === lang));
+            const renderTree = (parentId = null, depth = 0) => {
+                validFolders.filter(f => (f.parentId || null) === parentId).forEach(f => {
+                    addOpt(f.id, f.name, depth);
+                    renderTree(f.id, depth + 1);
+                });
+            };
+            renderTree(null, 0);
 
-            const eligible = folders.filter(f => {
-                if (f.id === 'samples') return false;
-                if (f.id === 'others') return selectedLang === 'other';
-                if (selectedLang === 'other') return f.lang === 'other' || f.parentId === 'others';
-                return f.lang === selectedLang;
-            });
-
-            eligible.forEach(f => {
-                const label = (f.parentId ? '↳ ' : '') + f.name;
-                const opt = document.createElement('option');
-                opt.value = f.id;
-                opt.innerText = label;
-                sel.appendChild(opt);
-                if (list) {
-                    const btn = document.createElement('button');
-                    btn.type = 'button';
-                    btn.className = 'w-full text-left px-2 py-1 rounded text-[11px] font-medium text-slate-800 dark:text-slate-100 hover:bg-amber-100 dark:hover:bg-amber-900/50 transition';
-                    btn.innerText = label;
-                    btn.onclick = () => selectAdminFolder(f.id, label);
-                    list.appendChild(btn);
-                }
-            });
-
-            if (prevVal && eligible.some(f => f.id === prevVal)) {
+            if (prevVal && validFolders.some(f => f.id === prevVal)) {
                 sel.value = prevVal;
-                const match = eligible.find(f => f.id === prevVal);
-                if (lbl && match) lbl.innerText = (match.parentId ? '↳ ' : '') + match.name;
-            } else {
-                sel.value = '';
-                if (lbl) lbl.innerText = 'Folder එකක් තෝරන්න';
+                const match = validFolders.find(f => f.id === prevVal);
+                if (lbl && match) lbl.innerText = match.name;
+            } else if (validFolders.length) {
+                sel.value = validFolders[0].id;
+                if (lbl) lbl.innerText = validFolders[0].name;
             }
         }
 
         function createFolderFromAdmin() {
             if (!ensureLangSelected()) return;
-            const nameInput = document.getElementById('newFolderNameInput');
-            const name = nameInput.value.trim();
-            if (!name) {
-                showAdminError('කරුණාකර නව Folder නම ඇතුළත් කරන්න.');
-                return;
-            }
-            const lang = document.getElementById('bookLangInput').value;
+            const inp = document.getElementById('newFolderNameInput');
+            const name = (inp.value || '').trim();
+            if (!name) { showAdminError('කරුණාකර නව Folder නමක් ලියන්න.'); return; }
+            const lang = document.getElementById('bookLangInput').value || 'en';
+            const parentVal = document.getElementById('bookFolderInput').value;
+            const parentId = (parentVal && parentVal !== 'others' && parentVal !== 'samples') ? parentVal : null;
             const newId = 'f_' + Date.now();
-            const parentId = (lang === 'other') ? 'others' : null;
             folders.push({ id: newId, name, lang, parentId });
             saveFolders();
+            inp.value = '';
             updateAdminFolderSelect();
-            selectAdminFolder(newId, (parentId ? '↳ ' : '') + name);
-            nameInput.value = '';
-            clearAdminError();
+            selectAdminFolder(newId, name);
             renderBookList();
-            showToast(`"${name}" Folder එක සෑදුවා!`);
+            showToast('නව Folder එක සාදන ලදී!');
+        }
+
+        function toggleSourceInput() {
+            const type = document.getElementById('sourceType').value;
+            document.getElementById('pdfGroup').classList.toggle('hidden', type !== 'pdf');
+            document.getElementById('txtGroup').classList.toggle('hidden', type !== 'txt');
+            document.getElementById('scanGroup').classList.toggle('hidden', type !== 'scan');
+            document.getElementById('urlGroup').classList.toggle('hidden', type !== 'drive');
+            clearAdminError();
+        }
+
+        function updateAdminContentStats() {
+            const val = document.getElementById('textInput')?.value || '';
+            const stats = document.getElementById('adminContentStats');
+            if (!stats) return;
+            const words = val.trim() ? val.trim().split(/\s+/).length : 0;
+            stats.innerText = val.length ? `${words} වචන | ${val.length} අකුරු` : '';
+        }
+
+        function autoFillTitleFromUrl(url) {
+            const titleEl = document.getElementById('bookTitleInput');
+            if (!titleEl || titleEl.value.trim()) return;
+            if (url.includes('drive.google.com')) titleEl.value = 'Google Drive Article';
+        }
+
+        async function handleTxtUpload(e) {
+            const file = e.target.files?.[0];
+            if (!file) return;
+            document.getElementById('bookTitleInput').value = file.name.replace(/\.[^/.]+$/, '');
+            const text = await file.text();
+            document.getElementById('textInput').value = text;
+            updateAdminContentStats();
+            showToast('Text ගොනුව පූරණය කරන ලදී!');
+        }
+
+        async function handlePdfUpload(e) {
+            const file = e.target.files?.[0];
+            if (!file) return;
+            if (!window.pdfjsLib) { showAdminError('PDF library load වී නැත.'); return; }
+            document.getElementById('bookTitleInput').value = file.name.replace(/\.[^/.]+$/, '');
+            const wrap = document.getElementById('pdfProgressWrap');
+            const bar = document.getElementById('pdfProgressBar');
+            const status = document.getElementById('pdfStatusText');
+            const pct = document.getElementById('pdfPercentText');
+            const details = document.getElementById('pdfPageDetails');
+            wrap.classList.remove('hidden');
+            details.classList.add('hidden');
+            try {
+                const buf = await file.arrayBuffer();
+                const pdf = await pdfjsLib.getDocument({ data: buf }).promise;
+                const total = pdf.numPages;
+                const allPages = [];
+                for (let i = 1; i <= total; i++) {
+                    const p = Math.round((i / total) * 100);
+                    bar.style.width = `${p}%`;
+                    pct.innerText = `${p}%`;
+                    status.innerText = `පිටුව ${i} / ${total} කියවමින්...`;
+                    const page = await pdf.getPage(i);
+                    const tc = await page.getTextContent();
+                    const pageText = tc.items.map(it => it.str).join(' ').replace(/\s+/g, ' ').trim();
+                    if (pageText) allPages.push(pageText);
+                }
+                document.getElementById('textInput').value = allPages.join('\n\n---PAGE_BREAK---\n\n');
+                updateAdminContentStats();
+                status.innerText = 'සම්පූර්ණයි!';
+                details.innerText = `මුළු පිටු ${total} ක් සාර්ථකව කියවන ලදී.`;
+                details.classList.remove('hidden');
+            } catch (err) {
+                showAdminError('PDF ගොනුව කියවීමේ දෝෂයක්.');
+            }
+        }
+
+        async function handleScanImage(e) {
+            const file = e.target.files?.[0];
+            if (!file) return;
+            const prevBox = document.getElementById('scanPreviewBox');
+            const prevImg = document.getElementById('scanPreviewImg');
+            prevImg.src = URL.createObjectURL(file);
+            prevBox.classList.remove('hidden');
+            const wrap = document.getElementById('scanProgressWrap');
+            const bar = document.getElementById('scanProgressBar');
+            const status = document.getElementById('scanStatusText');
+            const pct = document.getElementById('scanPercentText');
+            wrap.classList.remove('hidden');
+            try {
+                const lang = document.getElementById('bookLangInput').value === 'si' ? 'sin+eng' : 'eng';
+                const res = await Tesseract.recognize(file, lang, {
+                    logger: m => {
+                        if (m.status === 'recognizing text') {
+                            const p = Math.round(m.progress * 100);
+                            bar.style.width = `${p}%`;
+                            pct.innerText = `${p}%`;
+                            status.innerText = `Scanning... ${p}%`;
+                        }
+                    }
+                });
+                const prevText = document.getElementById('textInput').value.trim();
+                document.getElementById('textInput').value = prevText ? `${prevText}\n\n${res.data.text.trim()}` : res.data.text.trim();
+                updateAdminContentStats();
+                status.innerText = 'Scan සම්පූර්ණයි!';
+            } catch (err) {
+                showAdminError('OCR Scan දෝෂයක්.');
+            }
         }
 
         function addBook() {
             clearAdminError();
-            const title = document.getElementById('bookTitleInput').value.trim();
-            const content = document.getElementById('textInput').value.trim();
+            if (!ensureLangSelected()) return;
             const lang = document.getElementById('bookLangInput').value;
-            const folderId = document.getElementById('bookFolderInput').value;
-            const sourceType = document.getElementById('sourceType').value;
+            const folderId = document.getElementById('bookFolderInput').value || 'others';
+            const title = (document.getElementById('bookTitleInput').value || '').trim() || 'Untitled Book';
+            const content = (document.getElementById('textInput').value || '').trim();
+            if (!content) { showAdminError('කරුණාකර පොතේ අන්තර්ගතය ලියන්න හෝ ගොනුවක් Upload කරන්න.'); return; }
 
-            const missing = [];
-            if (!lang) missing.push('භාෂාව (Language)');
-            if (!folderId) missing.push('Folder එක');
-            if (!sourceType) missing.push('ආකෘතිය (Format)');
-            if (!content) missing.push('පොතේ අන්තර්ගතය (Content)');
-
-            if (missing.length > 0) {
-                showAdminError('කරුණාකර පහත දෑ තෝරන්න / පුරවන්න: ' + missing.join(', '));
-                return;
-            }
-
-            const finalTitle = title || 'Untitled Book ' + new Date().toLocaleDateString();
-            const nb = { id: Date.now(), title: finalTitle, lang, folderId, locked: false, content, isFavorite: false };
-            books.push(nb);
+            const newBook = { id: Date.now(), title, lang, folderId, content, isFavorite: false };
+            books.push(newBook);
             saveBooks();
             openFolderIds.add(folderId);
-            if (lang === 'other') openFolderIds.add('others');
-            filterBooks(lang);
-            selectBook(nb.id);
-
+            if (!adminLocks.lang) selectAdminLang('', 'භාෂාවක් තෝරන්න');
+            if (!adminLocks.folder) selectAdminFolder('', 'Folder එකක් තෝරන්න');
+            if (!adminLocks.source) selectSourceType('', 'ආකෘතියක් තෝරන්න');
             document.getElementById('bookTitleInput').value = '';
             document.getElementById('textInput').value = '';
             document.getElementById('urlInput').value = '';
-            document.getElementById('pdfFileInput').value = '';
-            document.getElementById('txtFileInput').value = '';
-            document.getElementById('scanFileInput').value = '';
-            document.getElementById('pdfProgressWrap').classList.add('hidden');
-            document.getElementById('scanProgressWrap').classList.add('hidden');
-            document.getElementById('scanPreviewBox').classList.add('hidden');
             updateAdminContentStats();
-
-            if (!adminFieldLocks.lang) { selectAdminLang('', 'භාෂාවක් තෝරන්න'); }
-            if (!adminFieldLocks.folder) { selectAdminFolder('', 'Folder එකක් තෝරන්න'); }
-            if (!adminFieldLocks.source) { selectSourceType('', 'ආකෘතියක් තෝරන්න'); }
-
             toggleAdminModal();
-            showToast('නව පොත සාර්ථකව එක් කරන ලදී!');
+            selectBook(newBook.id);
+            showToast('පොත සාර්ථකව එක් කරන ලදී!');
         }
 
-        function autoExpandTextarea(el) { if (!el) return; el.style.height = 'auto'; el.style.height = Math.max(300, el.scrollHeight) + 'px'; }
-        function syncCurrentEditorPage() { editorPages[editorPageIndex] = document.getElementById('inlineEditTextarea').value; }
-        function updateEditorPageUI() {
-            const total = Math.max(1, editorPages.length);
-            document.getElementById('editorPageLabel').innerText = `${editorPageIndex + 1} / ${total}`;
-            document.getElementById('editorPrevPageBtn').disabled = editorPageIndex <= 0;
-            document.getElementById('editorNextPageBtn').disabled = editorPageIndex >= total - 1;
-            const ta = document.getElementById('inlineEditTextarea');
-            ta.value = editorPages[editorPageIndex] || '';
-            autoExpandTextarea(ta);
-        }
-        function editorPrevPage() { syncCurrentEditorPage(); if (editorPageIndex > 0) { editorPageIndex--; updateEditorPageUI(); } }
-        function editorNextPage() { syncCurrentEditorPage(); if (editorPageIndex < editorPages.length - 1) { editorPageIndex++; updateEditorPageUI(); } }
-        function editorAddPage() { syncCurrentEditorPage(); editorPages.splice(editorPageIndex + 1, 0, ''); editorPageIndex++; updateEditorPageUI(); showToast('නව පිටුවක් එක් කළා.'); }
-        async function editorDeletePage() {
-            if (editorPages.length <= 1) { showToast('අවම වශයෙන් එක් පිටුවක්වත් තිබිය යුතුය.', true); return; }
-            const ok = await showSmartDialog({ title: 'පිටුව ඉවත් කරන්නද?', message: `පිටුව ${editorPageIndex + 1} ඉවත් කිරීමට අවශ්‍යද?`, mode: 'confirm', iconClass: 'fas fa-trash text-rose-500', okText: 'ඉවත් කරන්න', okClass: 'bg-rose-600 hover:bg-rose-700' });
-            if (!ok) return;
-            editorPages.splice(editorPageIndex, 1);
-            editorPageIndex = Math.max(0, editorPageIndex - 1);
-            updateEditorPageUI();
-        }
-        function toggleEditorFullscreen() {
-            const on = document.body.classList.toggle('editor-fullscreen');
-            document.getElementById('fullscreenEditorIcon').className = on ? 'fas fa-compress text-[10px]' : 'fas fa-expand text-[10px]';
-            document.getElementById('fullscreenEditorLabel').innerText = on ? 'Exit' : 'Full Screen';
-        }
-        function toggleCanvasBarsInFocus() { document.body.classList.toggle('show-canvas-bars'); }
-        function openNewPageEditor() {
-            stopAudio(); isCreatingNewPage = true;
-            document.body.classList.add('focus-mode');
-            document.body.classList.remove('show-canvas-bars', 'editor-fullscreen');
-            document.getElementById('contentArea').classList.add('hidden');
-            document.getElementById('inlineEditArea').classList.remove('hidden');
-            document.getElementById('editorModeTitle').innerHTML = '<i class="fas fa-plus-circle"></i> නව පොතක් ලියන්න (New Book)';
-            document.getElementById('newPageTitleGroup').classList.remove('hidden');
-            document.getElementById('newPageTitleInput').value = '';
-            document.getElementById('newPageDrivePathInput').value = '';
-            editorPages = ['']; editorPageIndex = 0; updateEditorPageUI();
-        }
-        function toggleInlineEdit() {
-            if (selectedBook?.locked) { showToast('Example Books හි මුල් පොත් සංස්කරණය කළ නොහැක.', true); return; }
-            const editArea = document.getElementById('inlineEditArea');
-            if (editArea.classList.contains('hidden')) {
-                stopAudio(); isCreatingNewPage = false;
-                document.body.classList.add('focus-mode');
-                document.body.classList.remove('show-canvas-bars', 'editor-fullscreen');
-                document.getElementById('contentArea').classList.add('hidden');
-                editArea.classList.remove('hidden');
-                document.getElementById('editorModeTitle').innerHTML = '<i class="fas fa-pen-to-square"></i> සංස්කරණය කරන්න (Edit)';
-                document.getElementById('newPageTitleGroup').classList.remove('hidden');
-                document.getElementById('newPageTitleInput').value = selectedBook.title || '';
-                document.getElementById('newPageDrivePathInput').value = selectedBook.drivePath || '';
-                editorPages = paginateText(selectedBook.content || '');
-                editorPageIndex = Math.min(currentPageIndex, editorPages.length - 1);
-                updateEditorPageUI();
-            } else { cancelInlineEdit(); }
-        }
-        function cancelInlineEdit() {
-            isCreatingNewPage = false;
-            document.body.classList.remove('focus-mode', 'show-canvas-bars', 'editor-fullscreen');
-            document.getElementById('inlineEditArea').classList.add('hidden');
-            document.getElementById('contentArea').classList.remove('hidden');
-        }
-        function saveInlineEdit() {
-            syncCurrentEditorPage();
-            const fullText = editorPages.map(p => p.trim()).filter(Boolean).join('\n\n---PAGE_BREAK---\n\n');
-            if (!fullText) { showToast('කරුණාකර පෙළක් ලියන්න.', true); return; }
-            const title = document.getElementById('newPageTitleInput').value.trim();
-            const drivePath = document.getElementById('newPageDrivePathInput').value.trim();
-            if (isCreatingNewPage) {
-                const nb = { id: Date.now(), title: title || 'New Story', lang: activeTab !== 'all' && activeTab !== 'fav' ? activeTab : 'en', folderId: 'others', locked: false, content: fullText, drivePath, isFavorite: false };
-                books.push(nb); saveBooks(); cancelInlineEdit(); selectBook(nb.id);
-                showToast('නව පොත සුරකින ලදී!');
-            } else {
-                selectedBook.title = title || selectedBook.title;
-                selectedBook.drivePath = drivePath;
-                selectedBook.content = fullText;
-                saveBooks(); cancelInlineEdit(); selectBook(selectedBook.id);
-                showToast('වෙනස්කම් සුරකින ලදී!');
-            }
-        }
-        function exportEditorAsTxt() {
-            syncCurrentEditorPage();
-            const title = document.getElementById('newPageTitleInput').value.trim() || selectedBook.title || 'story';
-            const content = editorPages.join('\n\n---\n\n');
-            const blob = new Blob([`${title}\n\n${content}`], { type: 'text/plain;charset=utf-8' });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a'); a.href = url; a.download = title.replace(/[^a-z0-9]/gi, '_') + '.txt'; a.click(); URL.revokeObjectURL(url);
-        }
+        function testAudio(lang) { SpeechEngine.test(lang); }
 
-        function toggleGrammarSection() {
-            const sec = document.getElementById('wordDictSection');
-            const willOpen = sec.classList.contains('hidden');
-            if (!isScrollLocked) closeAllExtraSubPanels();
-            sec.classList.toggle('hidden', !willOpen);
-            if (willOpen) autoScrollToElement(sec);
-        }
-        function togglePosTooltip() {
-            const tip = document.getElementById('posTooltip');
-            const willOpen = tip.classList.contains('hidden');
-            if (!isScrollLocked) closeAllExtraSubPanels();
-            tip.classList.toggle('hidden', !willOpen);
-            if (willOpen) autoScrollToElement(tip);
-        }
-        function toggleQuickWordInfo() {
-            const box = document.getElementById('wordQuickInfoBox');
-            const willOpen = box.classList.contains('hidden');
-            if (!isScrollLocked) closeAllExtraSubPanels();
-            box.classList.toggle('hidden', !willOpen);
-            if (willOpen) autoScrollToElement(box);
-        }
-
-        window.addEventListener('DOMContentLoaded', () => {
+        /* ---- App Initialization ---- */
+        (function initApp() {
             SpeechEngine.init();
-            const savedTheme = localStorage.getItem('etw_theme');
-            applyTheme(savedTheme === 'dark');
+            const savedTheme = localStorage.getItem('etw_theme') === 'dark';
+            applyTheme(savedTheme);
             applyPublicContactInfo();
-            applyScrollLockUI();
-            applyReaderHeight();
-            applyReaderBg();
-            updateSavedBgButton();
-            applyTransBg();
-            updateSavedTransBgButton();
+            applyFontSize();
             applyTransFontSize();
-            selectBook(books[0].id);
+            setReaderHeight(localStorage.getItem('etw_reader_height') || '360px');
+            updateScrollLockUI();
+            if (books.length) selectBook(books[0].id);
             renderBookList();
-        });
+        })();
     </script>
 </body>
 </html>
