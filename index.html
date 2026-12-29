@@ -77,6 +77,7 @@
             box-shadow: none;
             outline: none;
         }
+        /* FIXED: Removed font-weight: 700 so words highlight cleanly without shifting/bolding */
         .word-span.reading-word-highlight,
         .trans-word-span.reading-word-highlight,
         .word-span.reading-word-highlight:focus,
@@ -86,7 +87,7 @@
             background-color: #facc15 !important;
             color: #0f172a !important;
             border-radius: 3px;
-            font-weight: 700;
+            font-weight: inherit !important;
             box-shadow: none !important;
             outline: none !important;
             border: none !important;
@@ -150,6 +151,7 @@
             box-shadow: none !important;
             outline: none !important;
             border: none !important;
+            font-weight: inherit !important;
         }
         .sentence-speaking {
             background-color: #1e3a8a;
@@ -496,7 +498,7 @@
                                         <span class="truncate">පරිච්ඡේදය / Page</span>
                                     </span>
                                     <span id="chapterPageCount" class="inline-flex items-center gap-1 px-1 py-0.5 rounded-lg bg-slate-700/80 border border-slate-600 text-sky-300 font-bold text-[10px] shrink-0">
-                                        <input type="number" id="pageJumpInput" min="1" value="1" onkeydown="if(event.key==='Enter'){jumpToPage(this.value, false);}" class="w-9 text-center bg-amber-200 border border-amber-300 rounded px-0.5 py-0 text-slate-900 font-bold focus:outline-none focus:ring-1 focus:ring-amber-400 text-[10px]" title="පිටු අංකය ටයිප් කරන්න">
+                                        <input type="number" id="pageJumpInput" min="1" value="1" onkeydown="if(event.key==='Enter'){jumpToPage(this.value, false);}" class="w-9 text-center bg-slate-200 border border-slate-300 rounded px-0.5 py-0 text-slate-900 font-bold focus:outline-none focus:ring-1 focus:ring-slate-400 text-[10px]" title="පිටු අංකය ටයිප් කරන්න">
                                         <button type="button" onclick="jumpToPage(document.getElementById('pageJumpInput').value, false)" class="w-6 h-4 rounded bg-sky-600 hover:bg-sky-500 text-white flex items-center justify-center transition shadow-sm" title="පිටුවට යන්න සහ සුරකින්න">
                                             <i class="fas fa-arrow-right text-[9px]"></i>
                                         </button>
@@ -1065,7 +1067,7 @@
                     </div>
                 </div>
 
-                <!-- Step 2 & 3: Select Folder & Create Folder (No outer box, clean black labels) -->
+                <!-- Step 2 & 3: Select Folder & Create Folder -->
                 <div id="adminStepFolderBox" class="space-y-3 transition-all">
                     <div class="space-y-1.5">
                         <label class="flex items-center gap-1.5 text-[11px] font-bold text-slate-900 dark:text-slate-100">
@@ -1725,6 +1727,7 @@
             if (label) label.innerText = isReadingFull ? 'Stop' : 'Play';
         }
 
+        /* ====== UPDATED & FIXED SPEECH ENGINE (Smooth Highlight + iOS/Apple Fix + No Freezing) ====== */
         const SpeechEngine = {
             audio: null,
             audioCtx: null,
@@ -1737,26 +1740,71 @@
                 if (this.audio) return;
                 this.audio = document.createElement('audio');
                 this.audio.setAttribute('playsinline', '');
+                this.audio.setAttribute('webkit-playsinline', '');
                 this.audio.setAttribute('referrerpolicy', 'no-referrer');
+                this.audio.preload = 'auto';
                 document.body.appendChild(this.audio);
                 if ('speechSynthesis' in window) {
-                    const load = () => { const v = speechSynthesis.getVoices(); if (v.length) this.voices = v; };
+                    const load = () => {
+                        try {
+                            const v = speechSynthesis.getVoices();
+                            if (v && v.length) this.voices = v;
+                        } catch (e) {}
+                    };
                     load();
                     speechSynthesis.onvoiceschanged = load;
                 }
+                // Unlock audio on first touch/click for iOS Safari
+                const firstGesture = () => {
+                    this.unlock();
+                    document.removeEventListener('touchstart', firstGesture, true);
+                    document.removeEventListener('click', firstGesture, true);
+                };
+                document.addEventListener('touchstart', firstGesture, { capture: true, passive: true });
+                document.addEventListener('click', firstGesture, { capture: true, passive: true });
             },
             unlock() {
+                if (this.unlocked) {
+                    if (this.audioCtx && this.audioCtx.state === 'suspended') {
+                        this.audioCtx.resume().catch(() => {});
+                    }
+                    return;
+                }
                 this.unlocked = true;
                 try {
                     const Ctx = window.AudioContext || window.webkitAudioContext;
-                    if (Ctx && !this.audioCtx) this.audioCtx = new Ctx();
-                    if (this.audioCtx && this.audioCtx.state === 'suspended') this.audioCtx.resume();
+                    if (Ctx) {
+                        if (!this.audioCtx) this.audioCtx = new Ctx();
+                        if (this.audioCtx.state === 'suspended') this.audioCtx.resume().catch(() => {});
+                        // Play silent 1-frame buffer to unlock iOS Web Audio
+                        const buf = this.audioCtx.createBuffer(1, 1, 22050);
+                        const src = this.audioCtx.createBufferSource();
+                        src.buffer = buf;
+                        src.connect(this.audioCtx.destination);
+                        src.start(0);
+                    }
+                } catch (e) {}
+                try {
+                    if ('speechSynthesis' in window) {
+                        speechSynthesis.cancel();
+                        const silentUtter = new SpeechSynthesisUtterance('');
+                        silentUtter.volume = 0;
+                        speechSynthesis.speak(silentUtter);
+                    }
                 } catch (e) {}
             },
             clean(text, keepPunctuation = false) {
                 if (!text) return '';
-                if (keepPunctuation) return text.replace(/["'()\[\]{}<>\/\\|~`@#$%^&*_+=]/g, ' ').replace(/\s+/g, ' ').trim();
-                return text.replace(/[.,!?;:"'()\[\]{}<>\/\\|~`@#$%^&*_+=-]/g, ' ').replace(/\s+/g, ' ').trim();
+                if (keepPunctuation) {
+                    return text
+                        .replace(/["'()\[\]{}<>\/\\|~`@#$%^&*_+=]/g, ' ')
+                        .replace(/\s+/g, ' ')
+                        .trim();
+                }
+                return text
+                    .replace(/[.,!?;:"'()\[\]{}<>\/\\|~`@#$%^&*_+=-]/g, ' ')
+                    .replace(/\s+/g, ' ')
+                    .trim();
             },
             detectLang(text, fallback = 'en') {
                 if (/[\u0D80-\u0DFF]/.test(text)) return 'si';
@@ -1766,16 +1814,18 @@
                 return fallback || 'en';
             },
             googleTTSUrl(text, lang) {
-                return `https://translate.google.com/translate_tts?ie=UTF-8&q=${encodeURIComponent(text)}&tl=${lang}&client=tw-ob`;
+                const safeText = (text || '').slice(0, 180);
+                return `https://translate.google.com/translate_tts?ie=UTF-8&q=${encodeURIComponent(safeText)}&tl=${lang}&client=tw-ob`;
             },
             getVoiceStyleParams(baseRate) {
                 const val = document.getElementById('voiceSelect')?.value || '';
-                if (val === 'style:male') return { style: 'male', pitch: 0.72, rate: Math.max(0.5, baseRate * 0.96) };
-                if (val === 'style:female') return { style: 'female', pitch: 1.24, rate: Math.min(1.8, baseRate * 1.02) };
-                if (val === 'style:child') return { style: 'child', pitch: 1.62, rate: Math.min(1.8, baseRate * 1.12) };
-                if (val === 'style:adult') return { style: 'adult', pitch: 0.52, rate: Math.max(0.5, baseRate * 0.82) };
+                if (val === 'style:male') return { style: 'male', pitch: 0.78, rate: Math.max(0.5, baseRate * 0.96) };
+                if (val === 'style:female') return { style: 'female', pitch: 1.18, rate: Math.min(1.8, baseRate * 1.02) };
+                if (val === 'style:child') return { style: 'child', pitch: 1.5, rate: Math.min(1.8, baseRate * 1.1) };
+                if (val === 'style:adult') return { style: 'adult', pitch: 0.62, rate: Math.max(0.5, baseRate * 0.85) };
                 if (val === 'style:robot') return { style: 'robot', pitch: 0.45, rate: Math.max(0.5, baseRate * 0.85) };
-                return { style: '', pitch: 1.0, rate: baseRate };
+                if (val.startsWith('gtts:')) return { style: 'gtts', forceLang: val.split(':')[1], pitch: 1.0, rate: baseRate };
+                return { style: 'auto', pitch: 1.0, rate: baseRate };
             },
             pickSynthesisVoice(lang, style) {
                 const list = this.voices && this.voices.length ? this.voices : (window.speechSynthesis ? speechSynthesis.getVoices() : []);
@@ -1791,7 +1841,7 @@
                 if (style === 'adult') return pool.find(v => maleRx.test(v.name) && /george|daniel|david|arthur/i.test(v.name)) || pool.find(v => maleRx.test(v.name)) || pool[0];
                 if (style === 'female') return pool.find(v => femaleRx.test(v.name) && !/child|kid|junior/i.test(v.name)) || pool.find(v => femaleRx.test(v.name)) || pool[0];
                 if (style === 'child') return pool.find(v => /child|kid|junior|ana|mila/i.test(v.name)) || pool.find(v => femaleRx.test(v.name)) || pool[0];
-                return pool[0];
+                return pool.find(v => v.default) || pool[0];
             },
             playRobotChirp(text, lang) {
                 try {
@@ -1930,8 +1980,10 @@
             playOne(text, lang, rate, wordEls = null, scrollContainerId = null, runId = this.currentRun) {
                 return new Promise(resolve => {
                     const style = this.getVoiceStyleParams(rate || 0.9);
+                    const effectiveLang = style.forceLang ? style.forceLang.split('-')[0] : lang;
                     let finished = false;
                     let lastHighlightedIdx = -1;
+                    let safetyTimer = null;
 
                     let wordThresholds = [];
                     let charOffsets = [];
@@ -1968,76 +2020,30 @@
                     const highlightAt = (idx) => {
                         if (!wordEls || !wordEls.length || runId !== this.currentRun) return;
                         const clamped = Math.min(wordEls.length - 1, Math.max(0, idx));
-                        if (clamped === lastHighlightedIdx && wordEls[clamped].classList.contains('reading-word-highlight')) return;
+                        if (clamped === lastHighlightedIdx) return;
+                        if (lastHighlightedIdx >= 0 && wordEls[lastHighlightedIdx]) {
+                            wordEls[lastHighlightedIdx].classList.remove('reading-word-highlight');
+                        }
                         lastHighlightedIdx = clamped;
-                        wordEls.forEach((el, i) => el.classList.toggle('reading-word-highlight', i === clamped));
+                        wordEls[clamped].classList.add('reading-word-highlight');
                         if (scrollContainerId) scrollHighlightedIntoView(wordEls[clamped], scrollContainerId);
                     };
 
                     const getDelayOffsetSec = () => Math.min(0, parseFloat(document.getElementById('delayInput')?.value || '0') || 0);
-                    const finish = () => { if (!finished) { finished = true; if (wordEls) clearReadingHighlights(); resolve(); } };
 
-                    const trySpeechSynth = () => {
-                        if (!('speechSynthesis' in window)) return false;
-                        const list = this.voices && this.voices.length ? this.voices : speechSynthesis.getVoices();
-                        const langPrefix = (lang || 'en').split('-')[0].toLowerCase();
-                        const hasLangVoice = list && list.some(v => (v.lang || '').toLowerCase().startsWith(langPrefix));
-                        if (!hasLangVoice && (langPrefix === 'si' || langPrefix === 'ta' || langPrefix === 'hi')) return false;
-
-                        try {
-                            speechSynthesis.cancel();
-                            const utter = new SpeechSynthesisUtterance(text);
-                            utter.lang = lang === 'si' ? 'si-LK' : (lang === 'ta' ? 'ta-IN' : (lang === 'hi' ? 'hi-IN' : 'en-US'));
-                            utter.rate = style.rate;
-                            utter.pitch = style.pitch;
-                            const chosen = this.pickSynthesisVoice(lang, style.style);
-                            if (chosen) utter.voice = chosen;
-
-                            if (style.style === 'robot') this.playRobotChirp(text, lang);
-
-                            let boundaryFired = false;
-                            utter.onboundary = (ev) => {
-                                if (finished || runId !== this.currentRun || !wordEls || !wordEls.length) return;
-                                if (ev.name === 'word' || typeof ev.charIndex === 'number') {
-                                    boundaryFired = true;
-                                    highlightAt(charIndexToWordIndex(ev.charIndex));
-                                }
-                            };
-
-                            const estimatedMs = Math.max(700, (text.length * 64) / Math.max(0.5, style.rate));
-                            let elapsedMs = 0;
-                            let lastFrame = performance.now();
-                            const syncSynth = (now) => {
-                                if (finished || runId !== this.currentRun || !wordEls || !wordEls.length) return;
-                                const dt = now - lastFrame;
-                                lastFrame = now;
-                                if (!this.isPaused && !boundaryFired) {
-                                    elapsedMs += dt;
-                                    const adjustedMs = Math.max(0, elapsedMs - (getDelayOffsetSec() * 1000));
-                                    const progress = Math.min(0.999, Math.max(0, adjustedMs / estimatedMs));
-                                    highlightAt(progressToWordIndex(progress));
-                                }
-                                wordHighlightRaf = requestAnimationFrame(syncSynth);
-                            };
-
-                            if (wordEls && wordEls.length) {
-                                highlightAt(0);
-                                wordHighlightRaf = requestAnimationFrame(syncSynth);
-                            }
-                            utter.onend = finish;
-                            utter.onerror = () => {
-                                if (wordHighlightRaf) cancelAnimationFrame(wordHighlightRaf);
-                                playGoogleFallback();
-                            };
-                            speechSynthesis.speak(utter);
-                            return true;
-                        } catch (e) {
-                            return false;
+                    const finish = () => {
+                        if (!finished) {
+                            finished = true;
+                            if (safetyTimer) { clearTimeout(safetyTimer); safetyTimer = null; }
+                            if (wordHighlightRaf) { cancelAnimationFrame(wordHighlightRaf); wordHighlightRaf = null; }
+                            if (wordEls) clearReadingHighlights();
+                            resolve();
                         }
                     };
 
                     const playGoogleFallback = () => {
-                        if (style.style === 'robot') this.playRobotChirp(text, lang);
+                        if (finished || runId !== this.currentRun) return;
+                        if (style.style === 'robot') this.playRobotChirp(text, effectiveLang);
                         const syncWordHighlight = () => {
                             if (finished || runId !== this.currentRun || !wordEls || !wordEls.length) return;
                             if (!this.isPaused) {
@@ -2053,7 +2059,7 @@
                         };
                         if (wordEls && wordEls.length) highlightAt(0);
                         try {
-                            this.audio.src = this.googleTTSUrl(text, lang);
+                            this.audio.src = this.googleTTSUrl(text, style.forceLang || effectiveLang);
                             this.audio.playbackRate = style.rate;
                             this.audio.onplaying = () => {
                                 if (wordEls && wordEls.length) {
@@ -2063,12 +2069,83 @@
                             };
                             this.audio.onended = finish;
                             this.audio.onerror = finish;
+                            // Safety timeout to avoid getting stuck
+                            const maxMs = Math.max(6000, (text.length * 140) / Math.max(0.5, style.rate));
+                            safetyTimer = setTimeout(finish, maxMs);
                             const p = this.audio.play();
                             if (p && p.catch) p.catch(finish);
                         } catch (e) { finish(); }
                     };
 
-                    if (style.style && trySpeechSynth()) return;
+                    const trySpeechSynth = () => {
+                        if (!('speechSynthesis' in window)) return false;
+                        const list = this.voices && this.voices.length ? this.voices : speechSynthesis.getVoices();
+                        const langPrefix = (effectiveLang || 'en').split('-')[0].toLowerCase();
+                        const hasLangVoice = list && list.some(v => (v.lang || '').toLowerCase().startsWith(langPrefix));
+                        if (!hasLangVoice && (langPrefix === 'si' || langPrefix === 'ta' || langPrefix === 'hi')) return false;
+
+                        try {
+                            speechSynthesis.cancel();
+                            const utter = new SpeechSynthesisUtterance(text);
+                            utter.lang = effectiveLang === 'si' ? 'si-LK' : (effectiveLang === 'ta' ? 'ta-IN' : (effectiveLang === 'hi' ? 'hi-IN' : 'en-US'));
+                            utter.rate = style.rate;
+                            utter.pitch = style.pitch;
+                            const chosen = this.pickSynthesisVoice(effectiveLang, style.style);
+                            if (chosen) utter.voice = chosen;
+
+                            if (style.style === 'robot') this.playRobotChirp(text, effectiveLang);
+
+                            let boundaryFired = false;
+                            utter.onboundary = (ev) => {
+                                if (finished || runId !== this.currentRun || !wordEls || !wordEls.length) return;
+                                if (ev.name === 'word' || typeof ev.charIndex === 'number') {
+                                    boundaryFired = true;
+                                    if (wordHighlightRaf) { cancelAnimationFrame(wordHighlightRaf); wordHighlightRaf = null; }
+                                    highlightAt(charIndexToWordIndex(ev.charIndex));
+                                }
+                            };
+
+                            const estimatedMs = Math.max(700, (text.length * 64) / Math.max(0.5, style.rate));
+                            let elapsedMs = 0;
+                            let lastFrame = performance.now();
+                            const syncSynth = (now) => {
+                                if (finished || runId !== this.currentRun || !wordEls || !wordEls.length || boundaryFired) return;
+                                const dt = now - lastFrame;
+                                lastFrame = now;
+                                if (!this.isPaused) {
+                                    elapsedMs += dt;
+                                    const adjustedMs = Math.max(0, elapsedMs - (getDelayOffsetSec() * 1000));
+                                    const progress = Math.min(0.999, Math.max(0, adjustedMs / estimatedMs));
+                                    highlightAt(progressToWordIndex(progress));
+                                }
+                                wordHighlightRaf = requestAnimationFrame(syncSynth);
+                            };
+
+                            utter.onstart = () => {
+                                if (wordEls && wordEls.length && !boundaryFired) {
+                                    lastFrame = performance.now();
+                                    highlightAt(0);
+                                    if (wordHighlightRaf) cancelAnimationFrame(wordHighlightRaf);
+                                    wordHighlightRaf = requestAnimationFrame(syncSynth);
+                                }
+                            };
+
+                            utter.onend = finish;
+                            utter.onerror = () => {
+                                if (wordHighlightRaf) { cancelAnimationFrame(wordHighlightRaf); wordHighlightRaf = null; }
+                                playGoogleFallback();
+                            };
+
+                            safetyTimer = setTimeout(finish, Math.max(8000, estimatedMs * 2.5));
+                            speechSynthesis.speak(utter);
+                            return true;
+                        } catch (e) {
+                            return false;
+                        }
+                    };
+
+                    // On iOS/Safari & desktop, prefer native Web Speech API when available for English for instant response + accurate boundary events
+                    if (style.style !== 'gtts' && trySpeechSynth()) return;
                     playGoogleFallback();
                 });
             },
@@ -2778,7 +2855,7 @@
                 <span class="text-slate-200 pr-0.5">Page :</span>
                 <input type="number" id="transPageJumpInput" min="1" max="${total}" value="${cur}"
                     onkeydown="if(event.key==='Enter'){jumpToPage(this.value, true);}"
-                    class="w-9 text-center bg-amber-200 border border-amber-300 rounded px-0.5 py-0 text-slate-900 font-bold focus:outline-none focus:ring-1 focus:ring-amber-400 text-[10px]">
+                    class="w-9 text-center bg-slate-200 border border-slate-300 rounded px-0.5 py-0 text-slate-900 font-bold focus:outline-none focus:ring-1 focus:ring-slate-400 text-[10px]">
                 <button type="button" onclick="jumpToPage(document.getElementById('transPageJumpInput').value, true)" class="w-6 h-4 rounded bg-sky-600 hover:bg-sky-500 text-white flex items-center justify-center transition shadow-sm shrink-0" title="Go to Page & Save">
                     <i class="fas fa-arrow-right text-[9px]"></i>
                 </button>
@@ -2926,7 +3003,7 @@
         }
         function setReaderHeight(h) { localStorage.setItem('etw_reader_height', h); applyReaderHeight(); }
 
-        /* ---- Admin Modal Field Lock & Validation State (UPDATED) ---- */
+        /* ---- Admin Modal Field Lock & Validation State ---- */
         let adminFieldLocks = {
             folder: localStorage.getItem('etw_lock_folder') === 'true',
             lang: localStorage.getItem('etw_lock_lang') === 'true',
@@ -3054,10 +3131,12 @@
                 status.innerText = 'සම්පූර්ණයි!';
                 details.innerText = `✓ සාර්ථකව සුරැකි පිටු ගණන: ${extractedPages.length} / ${pdf.numPages}`;
                 details.classList.remove('hidden');
-                showToast(`PDF පිටු ${extractedPages.length} ක් සාර්ථකව කියවා ගත්තා!`);
+                clearAdminError();
+                showToast(`PDF පිටු ${extractedPages.length} ක් සාර්ථකව කියෙව්වා!`);
             } catch (err) {
-                status.innerText = 'PDF කියවීමේ දෝෂයක්!';
-                showAdminError('PDF කියවීමට නොහැකි විය. කරුණාකර වෙනත් PDF ගොනුවක් උත්සාහ කරන්න.');
+                console.error(err);
+                status.innerText = 'PDF කියවීමේ දෝෂයක්.';
+                showAdminError('PDF කියවීමට නොහැකි විය. ගොනුව පරීක්ෂා කරන්න.');
             }
         }
 
@@ -3072,9 +3151,10 @@
             reader.onload = (ev) => {
                 document.getElementById('textInput').value = ev.target.result || '';
                 updateAdminContentStats();
-                showToast('Text ගොනුව සාර්ථකව කියවා ගත්තා!');
+                clearAdminError();
+                showToast('Text ගොනුව කියවීම සම්පූර්ණයි!');
             };
-            reader.readAsText(file);
+            reader.readAsText(file, 'UTF-8');
         }
 
         async function handleScanImage(e) {
@@ -3086,164 +3166,150 @@
             }
             const previewBox = document.getElementById('scanPreviewBox');
             const previewImg = document.getElementById('scanPreviewImg');
-            previewImg.src = URL.createObjectURL(file);
-            previewBox.classList.remove('hidden');
-
             const wrap = document.getElementById('scanProgressWrap');
             const status = document.getElementById('scanStatusText');
             const percent = document.getElementById('scanPercentText');
             const bar = document.getElementById('scanProgressBar');
+            previewImg.src = URL.createObjectURL(file);
+            previewBox.classList.remove('hidden');
             wrap.classList.remove('hidden');
-
+            status.innerText = 'OCR Scanning...';
+            percent.innerText = '0%';
+            bar.style.width = '0%';
             try {
-                const langVal = document.getElementById('bookLangInput').value || 'en';
-                const ocrLang = langVal === 'si' ? 'sin+eng' : (langVal === 'ta' ? 'tam+eng' : (langVal === 'hi' ? 'hin+eng' : 'eng'));
-                const { data: { text } } = await Tesseract.recognize(file, ocrLang, {
+                const result = await Tesseract.recognize(file, 'eng+sin', {
                     logger: m => {
                         if (m.status === 'recognizing text') {
                             const pct = Math.round((m.progress || 0) * 100);
                             percent.innerText = pct + '%';
                             bar.style.width = pct + '%';
                             status.innerText = `Scanning... ${pct}%`;
-                        } else {
-                            status.innerText = m.status || 'Processing...';
                         }
                     }
                 });
-                const prev = document.getElementById('textInput').value.trim();
-                document.getElementById('textInput').value = prev ? `${prev}\n\n${text.trim()}` : text.trim();
+                const cur = document.getElementById('textInput').value.trim();
+                const ocrText = (result.data.text || '').trim();
+                document.getElementById('textInput').value = cur ? (cur + '\n\n---PAGE_BREAK---\n\n' + ocrText) : ocrText;
                 updateAdminContentStats();
                 status.innerText = 'Scan සම්පූර්ණයි!';
-                showToast('පිටුව සාර්ථකව Scan කරන ලදී!');
+                clearAdminError();
+                showToast('පිටුව Scan කිරීම සම්පූර්ණයි!');
             } catch (err) {
-                status.innerText = 'Scan දෝෂයක්!';
+                status.innerText = 'Scan දෝෂයක්.';
                 showAdminError('ඡායාරූපය Scan කිරීමට නොහැකි විය.');
             }
-        }
-
-        function createFolderFromAdmin() {
-            if (!ensureLangSelected()) return;
-            const inp = document.getElementById('newFolderNameInput');
-            const name = inp.value.trim();
-            if (!name) {
-                showAdminError('කරුණාකර නව Folder නමක් ලියන්න.');
-                inp.focus();
-                return;
-            }
-            const langVal = document.getElementById('bookLangInput').value;
-            const currentParent = document.getElementById('bookFolderInput').value || null;
-            const newId = 'f_' + Date.now();
-            folders.push({ id: newId, name, lang: langVal, parentId: currentParent && currentParent !== 'samples' ? currentParent : null });
-            saveFolders();
-            inp.value = '';
-            updateAdminFolderSelect();
-            selectAdminFolder(newId, name);
-            renderBookList();
-            clearAdminError();
-            showToast(`"${name}" Folder එක සාදන ලදී!`);
         }
 
         function updateAdminFolderSelect() {
             const sel = document.getElementById('bookFolderInput');
             const list = document.getElementById('bookFolderList');
-            const selectedLang = document.getElementById('bookLangInput')?.value || '';
+            const lbl = document.getElementById('bookFolderLabel');
             if (!sel) return;
             const prevVal = sel.value;
+            const selectedLang = document.getElementById('bookLangInput')?.value || '';
+            sel.innerHTML = '';
+            if (list) list.innerHTML = '';
 
-            const selectable = folders.filter(f => {
-                if (f.id === 'samples') return false;
-                if (f.id === 'others') return true;
-                if (!selectedLang) return false;
-                if (selectedLang === 'other') return f.lang === 'other' || !f.lang || f.lang === 'all';
-                return f.lang === selectedLang || f.lang === 'all';
-            });
-
-            sel.innerHTML = '<option value="">Folder එකක් තෝරන්න</option>';
+            const defaultOpt = document.createElement('option');
+            defaultOpt.value = '';
+            defaultOpt.innerText = 'Folder එකක් තෝරන්න';
+            sel.appendChild(defaultOpt);
             if (list) {
-                list.innerHTML = '';
-                const emptyBtn = document.createElement('button');
-                emptyBtn.type = 'button';
-                emptyBtn.className = 'w-full text-left px-2 py-1 rounded text-[11px] font-medium text-slate-500 hover:bg-slate-200 dark:hover:bg-slate-700 transition';
-                emptyBtn.innerText = 'Folder එකක් තෝරන්න';
-                emptyBtn.onclick = () => selectAdminFolder('', 'Folder එකක් තෝරන්න');
-                list.appendChild(emptyBtn);
-
-                if (selectable.length === 0 && selectedLang) {
-                    const msg = document.createElement('div');
-                    msg.className = 'px-2 py-1.5 text-[10px] text-amber-700 dark:text-amber-300';
-                    msg.innerText = 'මෙම භාෂාවට Folder නොමැත. පහතින් නව Folder එකක් සාදන්න.';
-                    list.appendChild(msg);
-                }
+                const db = document.createElement('button');
+                db.type = 'button';
+                db.className = 'w-full text-left px-2 py-1 rounded text-[11px] font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition';
+                db.innerText = 'Folder එකක් තෝරන්න';
+                db.onclick = () => selectAdminFolder('', 'Folder එකක් තෝරන්න');
+                list.appendChild(db);
             }
 
-            let foundPrev = false;
-            let prevLabel = 'Folder එකක් තෝරන්න';
-            selectable.forEach(f => {
-                const o = document.createElement('option');
-                o.value = f.id;
-                o.innerText = f.name;
-                sel.appendChild(o);
-                if (f.id === prevVal) { foundPrev = true; prevLabel = f.name; }
+            if (!selectedLang) {
+                sel.value = '';
+                if (lbl) lbl.innerText = 'Folder එකක් තෝරන්න';
+                return;
+            }
+
+            const eligible = folders.filter(f => {
+                if (f.id === 'samples') return false;
+                if (f.id === 'others') return selectedLang === 'other';
+                if (selectedLang === 'other') return f.lang === 'other' || f.parentId === 'others';
+                return f.lang === selectedLang;
+            });
+
+            eligible.forEach(f => {
+                const label = (f.parentId ? '↳ ' : '') + f.name;
+                const opt = document.createElement('option');
+                opt.value = f.id;
+                opt.innerText = label;
+                sel.appendChild(opt);
                 if (list) {
                     const btn = document.createElement('button');
                     btn.type = 'button';
                     btn.className = 'w-full text-left px-2 py-1 rounded text-[11px] font-medium text-slate-800 dark:text-slate-100 hover:bg-amber-100 dark:hover:bg-amber-900/50 transition';
-                    btn.innerText = f.parentId ? '↳ ' + f.name : f.name;
-                    btn.onclick = () => selectAdminFolder(f.id, f.name);
+                    btn.innerText = label;
+                    btn.onclick = () => selectAdminFolder(f.id, label);
                     list.appendChild(btn);
                 }
             });
 
-            if (foundPrev) {
+            if (prevVal && eligible.some(f => f.id === prevVal)) {
                 sel.value = prevVal;
-                document.getElementById('bookFolderLabel').innerText = prevLabel;
+                const match = eligible.find(f => f.id === prevVal);
+                if (lbl && match) lbl.innerText = (match.parentId ? '↳ ' : '') + match.name;
             } else {
                 sel.value = '';
-                document.getElementById('bookFolderLabel').innerText = 'Folder එකක් තෝරන්න';
+                if (lbl) lbl.innerText = 'Folder එකක් තෝරන්න';
             }
+        }
+
+        function createFolderFromAdmin() {
+            if (!ensureLangSelected()) return;
+            const nameInput = document.getElementById('newFolderNameInput');
+            const name = nameInput.value.trim();
+            if (!name) {
+                showAdminError('කරුණාකර නව Folder නම ඇතුළත් කරන්න.');
+                return;
+            }
+            const lang = document.getElementById('bookLangInput').value;
+            const newId = 'f_' + Date.now();
+            const parentId = (lang === 'other') ? 'others' : null;
+            folders.push({ id: newId, name, lang, parentId });
+            saveFolders();
+            updateAdminFolderSelect();
+            selectAdminFolder(newId, (parentId ? '↳ ' : '') + name);
+            nameInput.value = '';
+            clearAdminError();
+            renderBookList();
+            showToast(`"${name}" Folder එක සෑදුවා!`);
         }
 
         function addBook() {
             clearAdminError();
+            const title = document.getElementById('bookTitleInput').value.trim();
+            const content = document.getElementById('textInput').value.trim();
             const lang = document.getElementById('bookLangInput').value;
             const folderId = document.getElementById('bookFolderInput').value;
             const sourceType = document.getElementById('sourceType').value;
-            const titleRaw = document.getElementById('bookTitleInput').value.trim();
-            const text = document.getElementById('textInput').value.trim();
-            const driveUrl = document.getElementById('urlInput').value.trim();
 
-            if (!lang) {
-                showAdminError('කරුණාකර 1. භාෂාව තෝරන්න.');
-                return;
-            }
-            if (!folderId) {
-                showAdminError('කරුණාකර 2. Folder එක තෝරන්න (හෝ නව Folder එකක් සාදන්න).');
-                return;
-            }
-            if (!sourceType) {
-                showAdminError('කරුණාකර 4. ආකෘතිය තෝරන්න.');
-                return;
-            }
-            if (!text && !driveUrl) {
-                showAdminError('කරුණාකර පොතේ අන්තර්ගතය (Full Content) හෝ ගොනුවක් එක් කරන්න.');
+            const missing = [];
+            if (!lang) missing.push('භාෂාව (Language)');
+            if (!folderId) missing.push('Folder එක');
+            if (!sourceType) missing.push('ආකෘතිය (Format)');
+            if (!content) missing.push('පොතේ අන්තර්ගතය (Content)');
+
+            if (missing.length > 0) {
+                showAdminError('කරුණාකර පහත දෑ තෝරන්න / පුරවන්න: ' + missing.join(', '));
                 return;
             }
 
-            const title = titleRaw || ('New Book ' + (books.length + 1));
-            const newBook = {
-                id: Date.now(),
-                title,
-                lang,
-                folderId,
-                drivePath: driveUrl,
-                isFavorite: false,
-                content: text || driveUrl
-            };
-
-            books.push(newBook);
+            const finalTitle = title || 'Untitled Book ' + new Date().toLocaleDateString();
+            const nb = { id: Date.now(), title: finalTitle, lang, folderId, locked: false, content, isFavorite: false };
+            books.push(nb);
             saveBooks();
             openFolderIds.add(folderId);
-            selectBook(newBook.id);
+            if (lang === 'other') openFolderIds.add('others');
+            filterBooks(lang);
+            selectBook(nb.id);
 
             document.getElementById('bookTitleInput').value = '';
             document.getElementById('textInput').value = '';
@@ -3251,129 +3317,136 @@
             document.getElementById('pdfFileInput').value = '';
             document.getElementById('txtFileInput').value = '';
             document.getElementById('scanFileInput').value = '';
-            document.getElementById('pdfProgressWrap')?.classList.add('hidden');
-            document.getElementById('scanProgressWrap')?.classList.add('hidden');
-            document.getElementById('scanPreviewBox')?.classList.add('hidden');
+            document.getElementById('pdfProgressWrap').classList.add('hidden');
+            document.getElementById('scanProgressWrap').classList.add('hidden');
+            document.getElementById('scanPreviewBox').classList.add('hidden');
             updateAdminContentStats();
 
-            if (!adminFieldLocks.lang) selectAdminLang('', 'භාෂාවක් තෝරන්න');
-            if (!adminFieldLocks.folder) selectAdminFolder('', 'Folder එකක් තෝරන්න');
-            if (!adminFieldLocks.source) selectSourceType('', 'ආකෘතියක් තෝරන්න');
+            if (!adminFieldLocks.lang) { selectAdminLang('', 'භාෂාවක් තෝරන්න'); }
+            if (!adminFieldLocks.folder) { selectAdminFolder('', 'Folder එකක් තෝරන්න'); }
+            if (!adminFieldLocks.source) { selectSourceType('', 'ආකෘතියක් තෝරන්න'); }
 
             toggleAdminModal();
-            showToast(`"${title}" පොත සාර්ථකව එක් කරන ලදී!`);
+            showToast('නව පොත සාර්ථකව එක් කරන ලදී!');
         }
 
-        function togglePosTooltip() {
-            const box = document.getElementById('posTooltip');
-            if (!box) return;
-            const willOpen = box.classList.contains('hidden');
-            if (willOpen) {
-                document.getElementById('wordQuickInfoBox')?.classList.add('hidden');
-                document.getElementById('wordDictSection')?.classList.add('hidden');
-            }
-            box.classList.toggle('hidden');
-            if (willOpen) autoScrollToElement(box);
-        }
-        function toggleQuickWordInfo() {
-            const box = document.getElementById('wordQuickInfoBox');
-            if (!box) return;
-            const willOpen = box.classList.contains('hidden');
-            if (willOpen) {
-                document.getElementById('posTooltip')?.classList.add('hidden');
-                document.getElementById('wordDictSection')?.classList.add('hidden');
-            }
-            box.classList.toggle('hidden');
-            if (willOpen) autoScrollToElement(box);
-        }
-        function toggleGrammarSection() {
-            const sec = document.getElementById('wordDictSection');
-            if (!sec) return;
-            const willOpen = sec.classList.contains('hidden');
-            if (willOpen) {
-                document.getElementById('posTooltip')?.classList.add('hidden');
-                document.getElementById('wordQuickInfoBox')?.classList.add('hidden');
-            }
-            sec.classList.toggle('hidden');
-            if (willOpen) autoScrollToElement(sec);
-        }
-
+        function autoExpandTextarea(el) { if (!el) return; el.style.height = 'auto'; el.style.height = Math.max(300, el.scrollHeight) + 'px'; }
         function syncCurrentEditorPage() { editorPages[editorPageIndex] = document.getElementById('inlineEditTextarea').value; }
-        function loadEditorPage() {
+        function updateEditorPageUI() {
+            const total = Math.max(1, editorPages.length);
+            document.getElementById('editorPageLabel').innerText = `${editorPageIndex + 1} / ${total}`;
+            document.getElementById('editorPrevPageBtn').disabled = editorPageIndex <= 0;
+            document.getElementById('editorNextPageBtn').disabled = editorPageIndex >= total - 1;
             const ta = document.getElementById('inlineEditTextarea');
             ta.value = editorPages[editorPageIndex] || '';
-            document.getElementById('editorPageLabel').innerText = `${editorPageIndex + 1} / ${editorPages.length}`;
-            document.getElementById('editorPrevPageBtn').disabled = editorPageIndex <= 0;
-            document.getElementById('editorNextPageBtn').disabled = editorPageIndex >= editorPages.length - 1;
             autoExpandTextarea(ta);
         }
-        function editorPrevPage() { syncCurrentEditorPage(); if (editorPageIndex > 0) { editorPageIndex--; loadEditorPage(); } }
-        function editorNextPage() { syncCurrentEditorPage(); if (editorPageIndex < editorPages.length - 1) { editorPageIndex++; loadEditorPage(); } }
-        function editorAddPage() { syncCurrentEditorPage(); editorPages.splice(editorPageIndex + 1, 0, ''); editorPageIndex++; loadEditorPage(); }
-        function editorDeletePage() { if (editorPages.length <= 1) { editorPages[0] = ''; loadEditorPage(); return; } editorPages.splice(editorPageIndex, 1); if (editorPageIndex >= editorPages.length) editorPageIndex = editorPages.length - 1; loadEditorPage(); }
-        function autoExpandTextarea(el) { if (!el || document.body.classList.contains('editor-fullscreen')) return; el.style.height = 'auto'; el.style.height = Math.max(window.innerHeight * 0.45, el.scrollHeight) + 'px'; }
-        function toggleCanvasBarsInFocus() { document.body.classList.toggle('show-canvas-bars'); }
+        function editorPrevPage() { syncCurrentEditorPage(); if (editorPageIndex > 0) { editorPageIndex--; updateEditorPageUI(); } }
+        function editorNextPage() { syncCurrentEditorPage(); if (editorPageIndex < editorPages.length - 1) { editorPageIndex++; updateEditorPageUI(); } }
+        function editorAddPage() { syncCurrentEditorPage(); editorPages.splice(editorPageIndex + 1, 0, ''); editorPageIndex++; updateEditorPageUI(); showToast('නව පිටුවක් එක් කළා.'); }
+        async function editorDeletePage() {
+            if (editorPages.length <= 1) { showToast('අවම වශයෙන් එක් පිටුවක්වත් තිබිය යුතුය.', true); return; }
+            const ok = await showSmartDialog({ title: 'පිටුව ඉවත් කරන්නද?', message: `පිටුව ${editorPageIndex + 1} ඉවත් කිරීමට අවශ්‍යද?`, mode: 'confirm', iconClass: 'fas fa-trash text-rose-500', okText: 'ඉවත් කරන්න', okClass: 'bg-rose-600 hover:bg-rose-700' });
+            if (!ok) return;
+            editorPages.splice(editorPageIndex, 1);
+            editorPageIndex = Math.max(0, editorPageIndex - 1);
+            updateEditorPageUI();
+        }
         function toggleEditorFullscreen() {
-            const isFull = document.body.classList.toggle('editor-fullscreen');
-            document.getElementById('fullscreenEditorIcon').className = isFull ? 'fas fa-compress text-[10px]' : 'fas fa-expand text-[10px]';
-            document.getElementById('fullscreenEditorLabel').innerText = isFull ? 'Exit Full Screen' : 'Full Screen';
-            if (!isFull) autoExpandTextarea(document.getElementById('inlineEditTextarea'));
+            const on = document.body.classList.toggle('editor-fullscreen');
+            document.getElementById('fullscreenEditorIcon').className = on ? 'fas fa-compress text-[10px]' : 'fas fa-expand text-[10px]';
+            document.getElementById('fullscreenEditorLabel').innerText = on ? 'Exit' : 'Full Screen';
         }
-        function exportEditorAsTxt() {
-            syncCurrentEditorPage();
-            const title = (document.getElementById('newPageTitleInput').value.trim() || selectedBook.title || 'note').replace(/[\\/:*?"<>|]/g, '_');
-            const content = editorPages.join('\n\n---PAGE_BREAK---\n\n');
-            const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a'); a.href = url; a.download = title + '.txt'; a.click(); URL.revokeObjectURL(url);
-        }
+        function toggleCanvasBarsInFocus() { document.body.classList.toggle('show-canvas-bars'); }
         function openNewPageEditor() {
-            isCreatingNewPage = true;
+            stopAudio(); isCreatingNewPage = true;
             document.body.classList.add('focus-mode');
-            document.body.classList.remove('show-canvas-bars');
+            document.body.classList.remove('show-canvas-bars', 'editor-fullscreen');
+            document.getElementById('contentArea').classList.add('hidden');
             document.getElementById('inlineEditArea').classList.remove('hidden');
+            document.getElementById('editorModeTitle').innerHTML = '<i class="fas fa-plus-circle"></i> නව පොතක් ලියන්න (New Book)';
+            document.getElementById('newPageTitleGroup').classList.remove('hidden');
             document.getElementById('newPageTitleInput').value = '';
             document.getElementById('newPageDrivePathInput').value = '';
-            editorPages = ['']; editorPageIndex = 0; loadEditorPage();
+            editorPages = ['']; editorPageIndex = 0; updateEditorPageUI();
         }
         function toggleInlineEdit() {
             if (selectedBook?.locked) { showToast('Example Books හි මුල් පොත් සංස්කරණය කළ නොහැක.', true); return; }
-            isCreatingNewPage = false;
-            document.body.classList.add('focus-mode');
-            document.body.classList.remove('show-canvas-bars');
-            document.getElementById('inlineEditArea').classList.remove('hidden');
-            document.getElementById('newPageTitleInput').value = selectedBook.title || '';
-            document.getElementById('newPageDrivePathInput').value = selectedBook.drivePath || '';
-            editorPages = (selectedBook.content || '').split('---PAGE_BREAK---').map(p => p.trim());
-            if (!editorPages.length) editorPages = [''];
-            editorPageIndex = 0; loadEditorPage();
+            const editArea = document.getElementById('inlineEditArea');
+            if (editArea.classList.contains('hidden')) {
+                stopAudio(); isCreatingNewPage = false;
+                document.body.classList.add('focus-mode');
+                document.body.classList.remove('show-canvas-bars', 'editor-fullscreen');
+                document.getElementById('contentArea').classList.add('hidden');
+                editArea.classList.remove('hidden');
+                document.getElementById('editorModeTitle').innerHTML = '<i class="fas fa-pen-to-square"></i> සංස්කරණය කරන්න (Edit)';
+                document.getElementById('newPageTitleGroup').classList.remove('hidden');
+                document.getElementById('newPageTitleInput').value = selectedBook.title || '';
+                document.getElementById('newPageDrivePathInput').value = selectedBook.drivePath || '';
+                editorPages = paginateText(selectedBook.content || '');
+                editorPageIndex = Math.min(currentPageIndex, editorPages.length - 1);
+                updateEditorPageUI();
+            } else { cancelInlineEdit(); }
         }
         function cancelInlineEdit() {
+            isCreatingNewPage = false;
             document.body.classList.remove('focus-mode', 'show-canvas-bars', 'editor-fullscreen');
             document.getElementById('inlineEditArea').classList.add('hidden');
-            document.getElementById('fullscreenEditorIcon').className = 'fas fa-expand text-[10px]';
-            document.getElementById('fullscreenEditorLabel').innerText = 'Full Screen';
+            document.getElementById('contentArea').classList.remove('hidden');
         }
         function saveInlineEdit() {
             syncCurrentEditorPage();
             const fullText = editorPages.map(p => p.trim()).filter(Boolean).join('\n\n---PAGE_BREAK---\n\n');
-            const title = document.getElementById('newPageTitleInput').value.trim() || 'Untitled';
+            if (!fullText) { showToast('කරුණාකර පෙළක් ලියන්න.', true); return; }
+            const title = document.getElementById('newPageTitleInput').value.trim();
             const drivePath = document.getElementById('newPageDrivePathInput').value.trim();
             if (isCreatingNewPage) {
-                const nb = { id: Date.now(), title, lang: selectedBook.lang || 'en', folderId: 'others', drivePath, content: fullText };
-                books.push(nb); saveBooks(); selectBook(nb.id);
+                const nb = { id: Date.now(), title: title || 'New Story', lang: activeTab !== 'all' && activeTab !== 'fav' ? activeTab : 'en', folderId: 'others', locked: false, content: fullText, drivePath, isFavorite: false };
+                books.push(nb); saveBooks(); cancelInlineEdit(); selectBook(nb.id);
+                showToast('නව පොත සුරකින ලදී!');
             } else {
-                selectedBook.title = title; selectedBook.drivePath = drivePath; selectedBook.content = fullText;
-                saveBooks(); renderContent(selectedBook.content); renderBookList();
-                document.getElementById('readerTitle').innerText = title;
+                selectedBook.title = title || selectedBook.title;
+                selectedBook.drivePath = drivePath;
+                selectedBook.content = fullText;
+                saveBooks(); cancelInlineEdit(); selectBook(selectedBook.id);
+                showToast('වෙනස්කම් සුරකින ලදී!');
             }
-            cancelInlineEdit();
-            showToast('සුරකින ලදී!');
+        }
+        function exportEditorAsTxt() {
+            syncCurrentEditorPage();
+            const title = document.getElementById('newPageTitleInput').value.trim() || selectedBook.title || 'story';
+            const content = editorPages.join('\n\n---\n\n');
+            const blob = new Blob([`${title}\n\n${content}`], { type: 'text/plain;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a'); a.href = url; a.download = title.replace(/[^a-z0-9]/gi, '_') + '.txt'; a.click(); URL.revokeObjectURL(url);
         }
 
-        function initApp() {
+        function toggleGrammarSection() {
+            const sec = document.getElementById('wordDictSection');
+            const willOpen = sec.classList.contains('hidden');
+            if (!isScrollLocked) closeAllExtraSubPanels();
+            sec.classList.toggle('hidden', !willOpen);
+            if (willOpen) autoScrollToElement(sec);
+        }
+        function togglePosTooltip() {
+            const tip = document.getElementById('posTooltip');
+            const willOpen = tip.classList.contains('hidden');
+            if (!isScrollLocked) closeAllExtraSubPanels();
+            tip.classList.toggle('hidden', !willOpen);
+            if (willOpen) autoScrollToElement(tip);
+        }
+        function toggleQuickWordInfo() {
+            const box = document.getElementById('wordQuickInfoBox');
+            const willOpen = box.classList.contains('hidden');
+            if (!isScrollLocked) closeAllExtraSubPanels();
+            box.classList.toggle('hidden', !willOpen);
+            if (willOpen) autoScrollToElement(box);
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
             SpeechEngine.init();
-            applyTheme(localStorage.getItem('etw_theme') === 'dark');
+            const savedTheme = localStorage.getItem('etw_theme');
+            applyTheme(savedTheme === 'dark');
             applyPublicContactInfo();
             applyScrollLockUI();
             applyReaderHeight();
@@ -3381,11 +3454,10 @@
             updateSavedBgButton();
             applyTransBg();
             updateSavedTransBgButton();
-            applyAdminLockUI();
-            updateAdminStepLocks();
+            applyTransFontSize();
             selectBook(books[0].id);
-        }
-        initApp();
+            renderBookList();
+        });
     </script>
 </body>
 </html>
